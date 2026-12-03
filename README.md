@@ -34,6 +34,39 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 - `BITACORA.md`: registro de sesiones y decisiones reales del equipo.
 - `README.md`: orientación para la ejecución y la documentación.
 
+## Levantar la infraestructura de E2
+
+Instala Docker con Compose y ejecuta los comandos desde la raíz.
+Crea un archivo local de configuración solo si todavía no existe.
+
+PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Linux o macOS:
+
+```sh
+test -e .env || cp .env.example .env
+```
+
+Completa las etiquetas de PostgreSQL y RabbitMQ y las credenciales locales
+de las bases y del broker. La prueba de infraestructura usó PostgreSQL
+`17.7` y RabbitMQ `4.2.2-management`. Los valores de
+`.env` se guardan fuera de Git.
+
+```sh
+docker compose config --quiet
+docker compose up -d --wait bd-identidad bd-postulaciones bd-notificaciones rabbitmq
+docker compose ps
+docker compose down
+```
+
+Esta fase arranca las tres bases aisladas y RabbitMQ. El flujo de E2
+a través del Gateway se verificará cuando se incorporen las aplicaciones
+y Keycloak.
+
 ## Ejecución del esqueleto
 
 ### Instalación
