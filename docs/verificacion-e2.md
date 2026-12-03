@@ -5,13 +5,13 @@
 | Comprobación | Resultado | Evidencia o dependencia |
 | --- | --- | --- |
 | Compose de infraestructura | Verificado en local | Tres PostgreSQL y RabbitMQ saludables, sin puertos publicados al host. PostgreSQL 17.7 y RabbitMQ 4.2.2-management fueron versiones de prueba. [PR #64](https://github.com/DarwinDevCode/AD_TA-PFC-E1/pull/64). |
-| Aislamiento | Verificación parcial | Desde bd-postulaciones no se resolvieron bd-identidad ni bd-notificaciones. Queda probar desde Postulaciones cuando esté conectado a las redes definitivas. |
-| Sección de contenerización | Compilación local | Sección 23 incluida de forma temporal en una copia del documento base; pdfLaTeX y Biber generaron 36 páginas sin referencias indefinidas. |
+| Imagen y aislamiento de Postulaciones | Verificado en Compose de prueba | Cinco contenedores saludables, sin puertos publicados. Postulaciones arrancó en Java 21 como UID 10001, resolvió su base y no resolvió bd-identidad ni bd-notificaciones. Su API devolvió 401 sin token. Se usó una configuración local de identidad de prueba, sin Keycloak activo. |
+| Secciones de Desarrollo y Calidad | Compilación local | Las secciones 23, 24, 25, 27 y 28 se incluyeron temporalmente en una copia del documento base. pdfLaTeX y Biber generaron 39 páginas sin referencias indefinidas. |
 | API y outbox de Postulaciones | Verificado contra infraestructura de prueba | Siete pruebas con PostgreSQL, RabbitMQ y JWT simulados. Durante una caída del broker el alta respondió 201. El evento se publicó y quedó confirmado al recuperarlo. |
-| Conformidad REST y eventos | Pendiente | Comparar la PoC con la versión congelada de OpenAPI y JSON Schema, en revisión en las PR #62 y #59. |
+| Conformidad REST y eventos | Verificación parcial | El borrador de OpenAPI 3.0.3 de la PR #62 pasó validación formal. En la PR #59 validaron el esquema Draft 2020-12 y su ejemplo. Falta comparar las respuestas de la PoC con los contratos congelados. |
 | Compose de ocho contenedores | Pendiente | Incorporar las fichas y artefactos de Gateway, Keycloak y Notificaciones. |
 | Regeneración del PDF de E2 | Pendiente | Verificar desde un clon limpio luego de integrar las secciones finales. |
-| Revisión de secretos | Pendiente en el historial completo | La configuración de infraestructura usa variables vacías en .env.example y credenciales efímeras durante la prueba. |
+| Revisión de secretos | Comprobación preliminar | El historial disponible no registró archivos .env ni coincidencias con cinco patrones (tokens GitHub y OpenAI, identificadores AWS, claves privadas y URL de bases o broker con contraseña). Repetir la revisión tras la integración. |
 
 ## Prueba de aceptación
 
