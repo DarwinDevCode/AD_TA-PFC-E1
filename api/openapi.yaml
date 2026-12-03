@@ -1,0 +1,886 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SGAC API REST",
+    "version": "0.1.0",
+    "description": "Borrador provisional E2, cinco operaciones de la PoC. Campos de negocio propuestos a partir de RF-01, RF-02 y RF-05; pendientes de revisión con Melanie. Emisor y URL de token pendientes de Darwin. No acredita implementación."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Postulaciones"
+    },
+    {
+      "name": "Notificaciones"
+    }
+  ],
+  "security": [
+    {
+      "BearerJWT": []
+    }
+  ],
+  "paths": {
+    "/api/v1/convocatorias": {
+      "get": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "listarConvocatorias",
+        "summary": "Consultar convocatorias",
+        "x-roles": [
+          "estudiante",
+          "docente",
+          "coordinador",
+          "comision",
+          "decano",
+          "administrador"
+        ],
+        "x-rf": [
+          "RF-01"
+        ],
+        "x-estado": "PoC prevista",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaConvocatorias"
+                },
+                "example": {
+                  "contenido": [
+                    {
+                      "id": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                      "asignatura": "Aplicaciones Distribuidas",
+                      "requisitos": [
+                        "Matrícula vigente"
+                      ],
+                      "cupos": 2,
+                      "fechaInicio": "2026-12-03T08:00:00Z",
+                      "fechaFin": "2026-12-10T23:59:00Z"
+                    }
+                  ],
+                  "pagina": 0,
+                  "tamano": 20,
+                  "totalElementos": 1,
+                  "totalPaginas": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "crearConvocatoria",
+        "summary": "Publicar convocatoria",
+        "x-roles": [
+          "coordinador"
+        ],
+        "x-rf": [
+          "RF-01"
+        ],
+        "x-estado": "PoC prevista",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevaConvocatoria"
+              },
+              "example": {
+                "asignatura": "Aplicaciones Distribuidas",
+                "requisitos": [
+                  "Matrícula vigente"
+                ],
+                "cupos": 2,
+                "fechaInicio": "2026-12-03T08:00:00Z",
+                "fechaFin": "2026-12-10T23:59:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Convocatoria"
+                },
+                "example": {
+                  "id": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "asignatura": "Aplicaciones Distribuidas",
+                  "requisitos": [
+                    "Matrícula vigente"
+                  ],
+                  "cupos": 2,
+                  "fechaInicio": "2026-12-03T08:00:00Z",
+                  "fechaFin": "2026-12-10T23:59:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/v1/postulaciones": {
+      "post": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "crearPostulacion",
+        "summary": "Enviar postulación",
+        "x-roles": [
+          "estudiante"
+        ],
+        "x-rf": [
+          "RF-02"
+        ],
+        "x-estado": "PoC prevista",
+        "description": "El estudiante se obtiene del sub del JWT. En la PoC la validación queda PENDIENTE.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevaPostulacion"
+              },
+              "example": {
+                "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                "documentos": [
+                  {
+                    "nombre": "Solicitud de ayudantía",
+                    "referencia": "solicitud.pdf"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Postulacion"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "documentos": [
+                    {
+                      "nombre": "Solicitud de ayudantía",
+                      "referencia": "solicitud.pdf"
+                    }
+                  ],
+                  "estudianteId": "estudiante-prueba",
+                  "estado": "ENVIADA",
+                  "validacion": "PENDIENTE",
+                  "fechaRegistro": "2026-12-03T15:04:05Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/v1/postulaciones/{postulacionId}": {
+      "get": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "consultarPostulacion",
+        "summary": "Consultar estado de postulación",
+        "x-roles": [
+          "estudiante",
+          "coordinador"
+        ],
+        "x-rf": [
+          "RF-05"
+        ],
+        "x-estado": "PoC prevista",
+        "description": "Solo el titular (sub) o el coordinador.",
+        "parameters": [
+          {
+            "name": "postulacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Postulacion"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "documentos": [
+                    {
+                      "nombre": "Solicitud de ayudantía",
+                      "referencia": "solicitud.pdf"
+                    }
+                  ],
+                  "estudianteId": "estudiante-prueba",
+                  "estado": "ENVIADA",
+                  "validacion": "PENDIENTE",
+                  "fechaRegistro": "2026-12-03T15:04:05Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/v1/notificaciones": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "operationId": "listarNotificaciones",
+        "summary": "Consultar avisos propios",
+        "x-roles": [
+          "estudiante",
+          "docente",
+          "coordinador",
+          "comision",
+          "decano",
+          "administrador"
+        ],
+        "x-rf": [
+          "RF-05"
+        ],
+        "x-estado": "PoC prevista",
+        "description": "Filtra por sub del JWT y ordena del más reciente al más antiguo.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Size"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAvisos"
+                },
+                "example": {
+                  "contenido": [
+                    {
+                      "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "tipo": "postulacion.estado-cambiado",
+                      "titulo": "Postulación recibida",
+                      "mensaje": "Tu solicitud de Aplicaciones Distribuidas fue recibida.",
+                      "estadoEntrega": "ENVIADO_SIMULADO",
+                      "fecha": "2026-12-03T15:04:05Z",
+                      "referencia": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                    }
+                  ],
+                  "pagina": 0,
+                  "tamano": 20,
+                  "totalElementos": 1,
+                  "totalPaginas": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerJWT": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Roles en realm_access.roles; identidad en sub. URL de token y emisor pendientes de confirmación H0/H1."
+      }
+    },
+    "parameters": {
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "Size": {
+        "name": "size",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "errores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "campo",
+                "mensaje"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mensaje": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "Pagina": {
+        "type": "object",
+        "required": [
+          "pagina",
+          "tamano",
+          "totalElementos",
+          "totalPaginas"
+        ],
+        "properties": {
+          "pagina": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tamano": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "totalElementos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPaginas": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "NuevaConvocatoria": {
+        "type": "object",
+        "required": [
+          "asignatura",
+          "requisitos",
+          "cupos",
+          "fechaInicio",
+          "fechaFin"
+        ],
+        "properties": {
+          "asignatura": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requisitos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "cupos": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fechaInicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fechaFin": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Convocatoria": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NuevaConvocatoria"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Documento": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "referencia"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "referencia": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "NuevaPostulacion": {
+        "type": "object",
+        "required": [
+          "convocatoriaId",
+          "documentos"
+        ],
+        "properties": {
+          "convocatoriaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Documento"
+            }
+          }
+        }
+      },
+      "Postulacion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NuevaPostulacion"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "estudianteId",
+              "estado",
+              "validacion",
+              "fechaRegistro"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "estudianteId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "ENVIADA"
+                ]
+              },
+              "validacion": {
+                "type": "string",
+                "enum": [
+                  "PENDIENTE"
+                ]
+              },
+              "fechaRegistro": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "Aviso": {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "titulo",
+          "mensaje",
+          "estadoEntrega",
+          "fecha",
+          "referencia"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mensaje": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estadoEntrega": {
+            "type": "string",
+            "enum": [
+              "ENVIADO_SIMULADO"
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "referencia": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PaginaConvocatorias": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pagina"
+          },
+          {
+            "type": "object",
+            "required": [
+              "contenido"
+            ],
+            "properties": {
+              "contenido": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Convocatoria"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PaginaAvisos": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pagina"
+          },
+          {
+            "type": "object",
+            "required": [
+              "contenido"
+            ],
+            "properties": {
+              "contenido": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Aviso"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Solicitud inválida",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Solicitud inválida",
+              "status": 400,
+              "detail": "Solicitud inválida",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Token ausente o inválido",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Token ausente o inválido",
+              "status": 401,
+              "detail": "Token ausente o inválido",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Acceso denegado",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Acceso denegado",
+              "status": 403,
+              "detail": "Acceso denegado",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Recurso no encontrado",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Recurso no encontrado",
+              "status": 404,
+              "detail": "Recurso no encontrado",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Postulación duplicada",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Postulación duplicada",
+              "status": 409,
+              "detail": "Postulación duplicada",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "Plazo cerrado",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Plazo cerrado",
+              "status": 422,
+              "detail": "Plazo cerrado",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Cuota excedida",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Cuota excedida",
+              "status": 429,
+              "detail": "Cuota excedida",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Servicio no disponible",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "about:blank",
+              "title": "Servicio no disponible",
+              "status": 503,
+              "detail": "Servicio no disponible",
+              "instance": "/api/v1/postulaciones"
+            }
+          }
+        }
+      }
+    }
+  }
+}
