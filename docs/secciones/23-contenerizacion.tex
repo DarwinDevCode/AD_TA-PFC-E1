@@ -1,0 +1,37 @@
+\section{Estrategia de contenerización}
+\label{sec:contenerizacion-e2}
+
+La infraestructura de la PoC separa Identidad, Postulaciones y Notificaciones
+en tres instancias de PostgreSQL, con un volumen y una red interna por base.
+RabbitMQ mantiene su propio volumen y se conecta a la red de servicios. Los
+cuatro contenedores de infraestructura carecen de puertos publicados al host.
+
+\begin{verbatim}
+networks:
+  servicios: {}
+  datos-postulaciones:
+    internal: true
+\end{verbatim}
+
+Este extracto de \texttt{docker-compose.yml} muestra la red compartida de
+servicios y una de las tres redes de datos. Los contenedores de aplicación
+se conectarán a la red de servicios y, cuando tengan base propia, únicamente
+a la red de su base. El Gateway será el único punto de acceso publicado.
+
+Las variables se enumeran en \texttt{.env.example}. Las credenciales y las
+etiquetas de las imágenes se suministran en \texttt{.env}. Cada contenedor
+recibe las credenciales que necesita. PostgreSQL comprueba conexiones TCP
+con \texttt{pg\_isready}; RabbitMQ comprueba sus puertos de escucha con
+\texttt{rabbitmq-diagnostics}.
+
+El ADR-005 propone separar compilación y ejecución en los Dockerfile Java.
+La primera etapa compila con Java 21 y Maven Wrapper; la segunda arranca el
+JAR con un usuario sin privilegios. La versión integrada deberá esperar a
+que la base de cada servicio esté saludable y usar el endpoint de salud
+del componente correspondiente.
+
+En la prueba local, las tres bases y RabbitMQ quedaron saludables. Desde el
+contenedor de la base de Postulaciones no se resolvieron los nombres de las
+bases de Identidad y Notificaciones. Queda pendiente verificar el mismo
+aislamiento desde el servicio de Postulaciones y repetir el arranque con
+la PoC completa.
