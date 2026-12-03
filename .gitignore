@@ -18,5 +18,14 @@
 Thumbs.db
 desktop.ini
 
-# Lenguaje de los servicios
-# Agregar sus reglas cuando se decida el lenguaje en ADR-002.
+# Compilación Java, IDE y configuración local
+**/target/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.env
+.env.*
+!.env.example

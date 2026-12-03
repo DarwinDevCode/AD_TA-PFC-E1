@@ -2,7 +2,7 @@
 
 ## Ramas y pull requests
 
-- Crea una rama por issue con el formato `tipo/E1-NN-descripcion-corta`.
+- Crea una rama por issue con el formato `tipo/E2-NN-descripcion-corta`.
 - Abre una pull request por rama, asigna un revisor e incluye `Closes #NN` en la descripción. Sustituye `NN` por el número del issue en GitHub.
 - Integra los cambios con **Create a merge commit** para conservar el autor de cada commit. Evita **Squash and merge**.
 
