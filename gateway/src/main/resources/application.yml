@@ -1,0 +1,97 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "${SGAC_ISSUER_EXTERNO}"
+          jwk-set-uri: "${SGAC_JWKS_INTERNO}"
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 3s
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+          routes:
+            - id: keycloak
+              uri: "${SGAC_URI_KEYCLOAK:http://keycloak:8080}"
+              predicates:
+                - Path=/auth/**
+                - Method=GET,POST
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: keycloak
+                    fallbackUri: forward:/respaldo/servicio-no-disponible
+            - id: convocatorias
+              uri: "${SGAC_URI_POSTULACIONES:http://postulaciones:8081}"
+              predicates:
+                - Path=/api/v1/convocatorias/**
+                - Method=GET,POST
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: postulaciones
+                    fallbackUri: forward:/respaldo/servicio-no-disponible
+                - &reintento-get
+                  name: Retry
+                  args:
+                    retries: 2
+                    methods: GET
+                    backoff:
+                      firstBackoff: 100ms
+                      maxBackoff: 400ms
+                      factor: 2
+                      basedOnPreviousValue: false
+            - id: postulaciones
+              uri: "${SGAC_URI_POSTULACIONES:http://postulaciones:8081}"
+              predicates:
+                - Path=/api/v1/postulaciones/**
+                - Method=GET,POST,PUT
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: postulaciones
+                    fallbackUri: forward:/respaldo/servicio-no-disponible
+                - *reintento-get
+            - id: notificaciones
+              uri: "${SGAC_URI_NOTIFICACIONES:http://notificaciones:8085}"
+              predicates:
+                - Path=/api/v1/notificaciones/**
+                - Method=GET
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notificaciones
+                    fallbackUri: forward:/respaldo/servicio-no-disponible
+                - *reintento-get
+
+sgac:
+  resiliencia:
+    tiempo-espera: 3s
+    espera-dns: 500ms
+  limites:
+    usuario:
+      capacidad: 20
+      por-minuto: 60
+    autenticacion:
+      capacidad: 30
+      por-minuto: 120
+  cors:
+    origenes: "${SGAC_CORS_ORIGENES:http://localhost:4200}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
