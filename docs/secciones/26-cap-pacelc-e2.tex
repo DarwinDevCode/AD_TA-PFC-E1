@@ -1,0 +1,64 @@
+\section{CAP y PACELC por servicio}
+\label{sec:cap-pacelc-e2}
+
+En E1 la decisión CAP y PACELC se tomó por dato crítico (sección~\ref{sec:analisis-cap}). En E2 cada dato tiene un servicio dueño con su propia base, así que la decisión pasa a cada servicio y a cada componente de plataforma. La Tabla~\ref{tab:cap-servicios} la resume. La primera letra indica qué se prioriza si hay una partición (PA: disponibilidad; PC: consistencia) y la segunda, qué se prioriza en operación normal (EL: latencia; EC: consistencia).
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\linewidth}>{\raggedright\arraybackslash}p{.12\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.30\linewidth}@{}}
+\caption{Clasificación PACELC de cada servicio y componente de plataforma}\label{tab:cap-servicios}\\
+\toprule
+Servicio & PACELC & Comportamiento & Datos de E1 que cubre \\
+\midrule
+\endfirsthead
+\toprule
+Servicio & PACELC & Comportamiento & Datos de E1 que cubre \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Postulaciones & PA/EC & Registra la postulación aunque Elegibilidad o RabbitMQ no respondan: queda en «Validación pendiente» y el evento espera en el outbox. El envío se confirma solo cuando la postulación está guardada en su base & Postulación recibida y estado de la postulación; guarda también los cupos de la convocatoria \\ \addlinespace
+Elegibilidad & PC/EC & Sin respuesta del SGA no registra «Cumple» ni «No cumple»; consulta el SGA en el momento de validar & Resultado de elegibilidad \\ \addlinespace
+Evaluación & PC/EC & Rechaza el registro de un puntaje si no puede confirmarlo y usa control de versión; no consolida sin las postulaciones validadas (I-07) & Puntajes, orden de mérito y resultados \\ \addlinespace
+Seguimiento & PC/EC & No acepta planificaciones de una ayudantía que aún no recibió por I-12; valida el tope de 20 horas al guardar & Horas semanales planificadas \\ \addlinespace
+Notificaciones & PA/EL & Recibe los eventos cuando llegan y entrega los avisos sin bloquear la operación que los originó; descarta eventos repetidos & Avisos enviados \\ \addlinespace
+API Gateway & PA/EL & No guarda datos del SGAC. La cuota está en su memoria y no se comparte con otra instancia. Si un servicio no responde, devuelve 503 en lugar de esperar & Ninguno \\ \addlinespace
+Keycloak & PA/EL en la validación; PC en el inicio de sesión & La validación de tokens usa claves en caché y sigue funcionando sin Keycloak. El inicio de sesión necesita a Keycloak y a \texttt{bd-identidad}: sin ellos falla. Una revocación tarda hasta 5 minutos en surtir efecto & Ninguno (identidad, nueva en E2) \\ \addlinespace
+RabbitMQ con outbox & PA/EL & El productor guarda el evento en su base aunque el intermediario no esté; lo publica cuando vuelve. La entrega es «al menos una vez», por eso el consumidor debe ser idempotente & Avisos enviados \\
+\end{longtable}
+\endgroup
+
+\subsection{Relación con el análisis de E1}
+
+Las decisiones de E1 no cambian; cambia dónde se aplican. Postulaciones y Notificaciones son los únicos servicios que priorizan la disponibilidad, y son los dueños de los datos que E1 marcó como «A»: la postulación recibida, su estado y los avisos. Los otros tres servicios guardan los datos que definen quién gana una ayudantía, y en E1 todos estaban marcados como «C». Que la frontera entre PA y PC coincida con la frontera entre servicios es una consecuencia de la descomposición de ADR-003: casi ningún servicio mezcla datos que deban comportarse de forma distinta ante una partición. La excepción son los cupos, que E1 marcó como «C» y que guarda Postulaciones junto con la convocatoria. Su consistencia la asegura Evaluación, que los lee en el momento de designar y no designa a nadie si no puede leerlos (I-07).
+
+Postulaciones es PA ante una partición, pero EC en operación normal, porque su base es una sola y el envío se confirma después de guardarse. El estado que ve el estudiante es el último registrado por Postulaciones. Lo que llega con retraso es el aviso, que depende de Notificaciones (RF-05b).
+
+Los componentes de plataforma son nuevos en E2. El gateway y Keycloak no guardan datos del concurso, pero añaden particiones posibles entre el cliente y los servicios. Por eso se clasificaron aparte.
+
+\subsection{Riesgos nuevos}
+
+La arquitectura de E2 agrega riesgos que no estaban en el análisis de E1 (sección~\ref{sec:analisis-riesgos}). La Tabla~\ref{tab:riesgos-e2} los resume para que se integren en el análisis de riesgos.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}@{}}
+\caption{Riesgos que introduce la arquitectura de E2}\label{tab:riesgos-e2}\\
+\toprule
+Riesgo & Efecto & Mitigación \\
+\midrule
+\endfirsthead
+\toprule
+Riesgo & Efecto & Mitigación \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Caída de la única instancia del gateway & Nadie puede usar el SGAC, aunque los servicios estén bien & Comprobación de salud y reinicio automático del contenedor; escalar exige mover la cuota a Redis (ADR-006) \\ \addlinespace
+Keycloak o \texttt{bd-identidad} no disponibles & No se puede iniciar sesión ni renovar tokens; las sesiones abiertas siguen hasta 5 minutos & Claves en caché en el gateway y los servicios; comprobación de salud; respaldo de \texttt{bd-identidad} (RNF-05) \\ \addlinespace
+Rotación de las claves de firma de Keycloak & Si las claves en caché no se actualizan, los tokens nuevos se rechazan con 401 & Spring Security vuelve a descargar el JWKS cuando aparece un identificador de clave desconocido; rotar con la clave anterior activa durante al menos 5 minutos \\ \addlinespace
+Disyuntor abierto durante 30 s & Tras recuperarse un servicio, el gateway sigue respondiendo 503 hasta 30 s & Documentado como comportamiento esperado; la PE-U2 debe medir si el lapso es aceptable en el pico \\ \addlinespace
+Eventos duplicados por la entrega «al menos una vez» & Un mismo aviso podría enviarse dos veces & Notificaciones registra los eventos procesados y descarta los repetidos \\ \addlinespace
+Resolución de nombres lenta en Docker & Un servicio detenido hacía que la solicitud superara la espera de 3 s & Límite de 500 ms para la resolución de nombres y para la conexión en el gateway (sección~\ref{sec:api-gateway}) \\
+\end{longtable}
+\endgroup
