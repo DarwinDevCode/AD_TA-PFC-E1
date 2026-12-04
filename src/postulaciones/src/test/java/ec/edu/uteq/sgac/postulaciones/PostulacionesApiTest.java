@@ -1,11 +1,25 @@
 package ec.edu.uteq.sgac.postulaciones;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Message;
@@ -16,9 +30,11 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,13 +52,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-        "spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost/test",
-        "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://localhost/test/jwks"
-})
+@SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
+@DirtiesContext
 class PostulacionesApiTest {
+    private static final String EMISOR = "http://localhost/realms/sgac-prueba";
+    private static final IdentidadPrueba IDENTIDAD = IdentidadPrueba.iniciar();
+
+    @AfterAll
+    static void cerrarIdentidadPrueba() {
+        IDENTIDAD.servidor().stop(0);
+    }
     @Container
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17.7");
 
@@ -58,6 +79,8 @@ class PostulacionesApiTest {
 
     @DynamicPropertySource
     static void conectarInfraestructura(DynamicPropertyRegistry propiedades) {
+        propiedades.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> EMISOR);
+        propiedades.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", IDENTIDAD::url);
         propiedades.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         propiedades.add("spring.datasource.username", POSTGRES::getUsername);
         propiedades.add("spring.datasource.password", POSTGRES::getPassword);
@@ -113,6 +136,31 @@ class PostulacionesApiTest {
         assertThat(jdbc.sql("""
                 SELECT count(*) FROM outbox_evento WHERE contenido->'datos'->>'convocatoriaId' = :convocatoria
                 """).param("convocatoria", convocatoria.toString()).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void verificaJwtFirmadoConJwksInternoYEmisorExterno() throws Exception {
+        var ahora = Instant.now();
+        var datos = json.writeValueAsString(Map.of("asignatura", "SGAC prueba JWT",
+                "requisitos", List.of(), "cupos", 2, "fechaInicio", ahora, "fechaFin", ahora.plusSeconds(60)));
+        String coordinador = IDENTIDAD.token(EMISOR, "coordinador", ahora.plusSeconds(60));
+        api.perform(post("/api/v1/convocatorias").header(HttpHeaders.AUTHORIZATION, "Bearer " + coordinador)
+                        .contentType(MediaType.APPLICATION_JSON).content(datos))
+                .andExpect(status().isCreated());
+
+        String estudiante = IDENTIDAD.token(EMISOR, "estudiante", ahora.plusSeconds(60));
+        api.perform(post("/api/v1/convocatorias").header(HttpHeaders.AUTHORIZATION, "Bearer " + estudiante)
+                        .contentType(MediaType.APPLICATION_JSON).content(datos))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        for (String invalido : List.of(
+                IDENTIDAD.token("http://localhost/realms/otro", "coordinador", ahora.plusSeconds(60)),
+                IDENTIDAD.token(EMISOR, "coordinador", ahora.minusSeconds(120)))) {
+            api.perform(get("/api/v1/convocatorias").header(HttpHeaders.AUTHORIZATION, "Bearer " + invalido))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        }
     }
 
     @Test
@@ -230,5 +278,40 @@ class PostulacionesApiTest {
     private static RequestPostProcessor coordinador() {
         return jwt().jwt(token -> token.subject("coord-prueba"))
                 .authorities(new SimpleGrantedAuthority("ROLE_coordinador"));
+    }
+
+    private record IdentidadPrueba(RSAKey clave, HttpServer servidor) {
+        static IdentidadPrueba iniciar() {
+            try {
+                RSAKey clave = new RSAKeyGenerator(2048).keyID("sgac-prueba").generate();
+                var documento = new JWKSet(clave.toPublicJWK()).toString().getBytes(StandardCharsets.UTF_8);
+                var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+                servidor.createContext("/jwks", intercambio -> {
+                    try (intercambio) {
+                        intercambio.getResponseHeaders().set("Content-Type", "application/json");
+                        intercambio.sendResponseHeaders(200, documento.length);
+                        intercambio.getResponseBody().write(documento);
+                    }
+                });
+                servidor.start();
+                return new IdentidadPrueba(clave, servidor);
+            } catch (IOException | com.nimbusds.jose.JOSEException ex) {
+                throw new IllegalStateException("No se pudo iniciar el JWKS de prueba.", ex);
+            }
+        }
+
+        String url() {
+            return "http://127.0.0.1:" + servidor.getAddress().getPort() + "/jwks";
+        }
+
+        String token(String emisor, String rol, Instant expiracion) throws com.nimbusds.jose.JOSEException {
+            var claims = new JWTClaimsSet.Builder().issuer(emisor).subject("sgac-prueba")
+                    .issueTime(Date.from(expiracion.minusSeconds(180)))
+                    .expirationTime(Date.from(expiracion)).claim("realm_access", Map.of("roles", List.of(rol)))
+                    .build();
+            var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(clave.getKeyID()).build(), claims);
+            jwt.sign(new RSASSASigner(clave));
+            return jwt.serialize();
+        }
     }
 }
