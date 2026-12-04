@@ -1,0 +1,26 @@
+\section{Riesgos de la arquitectura de E2}
+\label{sec:riesgos-e2}
+
+Estas estimaciones son de diseño. La mitigación se contrasta induciendo
+fallas en un componente a la vez y observando sus efectos en el flujo
+\cite{chen2024microfi}. Las decisiones CAP/PACELC de E2 se revisarán con
+Arquitectura al cerrar el diseño.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}>{\raggedright\arraybackslash}p{.12\linewidth}>{\raggedright\arraybackslash}p{.42\linewidth}>{\raggedright\arraybackslash}p{.13\linewidth}@{}}
+\toprule
+Riesgo & Prob. / impacto & Mitigación y comprobación & Responsable \\
+\midrule\endfirsthead
+\toprule
+Riesgo & Prob. / impacto & Mitigación y comprobación & Responsable \\
+\midrule\endhead
+\bottomrule\endfoot
+Gateway inaccesible & Media / alto & Detener el Gateway y verificar que la entrada pública se recupera después de arrancarlo. Mantener los servicios sin puertos públicos. & Darwin \\
+Emisor JWT incorrecto o JWKS inaccesible & Media / alto & Probar tokens válidos y de emisor distinto. Interrumpir Keycloak y medir el efecto con y sin claves en caché. & Darwin \\
+Atraso del outbox & Media / alto & Detener RabbitMQ, enviar una postulación y comprobar que el alta persiste y que el mismo evento se publica al recuperarse el broker. & Melanie \\
+Avisos duplicados o acumulados en la cola de descartes & Media / medio & Reenviar el mismo identificador y comprobar un solo aviso. Enviar un mensaje no procesable y verificar su traslado a la cola de descartes. & Luis \\
+Diferencias entre OpenAPI y las respuestas & Media / alto & Comprobar tipos de contenido, códigos y campos con el script de aceptación y contrastar con el contrato congelado. & Melanie y Luis \\
+Credenciales en archivos versionados & Baja / alto & Verificar las exclusiones de Git y revisar el diff y el historial antes de publicar la entrega. & Equipo \\
+\end{longtable}
+\endgroup

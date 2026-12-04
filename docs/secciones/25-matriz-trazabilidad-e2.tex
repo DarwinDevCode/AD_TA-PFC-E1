@@ -1,0 +1,39 @@
+\section{Matriz de trazabilidad de E2}
+\label{sec:matriz-e2}
+
+La matriz conserva los identificadores de E1 y los dueños funcionales de
+ADR-001. La asignación se contrastará con ADR-003. Las operaciones de la
+PoC se identifican con el borrador OpenAPI de E2. En los demás casos se
+indica la interacción de referencia hasta disponer del contrato congelado.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.11\linewidth}>{\raggedright\arraybackslash}p{.23\linewidth}>{\raggedright\arraybackslash}p{.41\linewidth}>{\raggedright\arraybackslash}p{.15\linewidth}@{}}
+\toprule
+RF & Servicio & Operación o interacción & Alcance \\
+\midrule\endfirsthead
+\toprule
+RF & Servicio & Operación o interacción & Alcance \\
+\midrule\endhead
+\bottomrule\endfoot
+RF-01 & Postulaciones & GET y POST de convocatorias (I-02). & PoC \\
+RF-02 & Postulaciones & POST de postulaciones (I-02); registra el evento de alta en el outbox (I-08). & PoC \\
+RF-03 & Elegibilidad & Consulta académica interna I-05/I-06. & Semana 7 \\
+RF-04 & Postulaciones & Revisión documental por I-02. & Diseñado \\
+RF-05 & Postulaciones y Notificaciones & GET de una postulación y GET de avisos (I-02, I-08, I-11 e I-13). & PoC \\
+RF-06 & Evaluación & Registro de méritos (I-03). & Semana 7 \\
+RF-07 & Evaluación & Oposición por I-03 y citación por I-09. & Semana 7 \\
+RF-08 & Evaluación & Consolidación por I-03/I-07 y publicación por I-09. & Semana 7 \\
+RF-09 & Seguimiento & Registro de sesiones (I-04). & Semana 7 \\
+RF-10 & Seguimiento & Planificación semanal (I-04); alta por I-12. & Semana 7 \\
+RF-11 & Seguimiento y Notificaciones & Revisión de informes y aviso posterior (I-04, I-10, I-11 e I-13). & Semana 7 \\
+RF-12 & Seguimiento & Emisión y consulta del certificado (I-04). & Diseñado \\
+\end{longtable}
+\endgroup
+
+Postulaciones cubre RF-01, RF-02, RF-04 y RF-05; Elegibilidad, RF-03;
+Evaluación, RF-06 a RF-08; Seguimiento, RF-09 a RF-12; y
+Notificaciones complementa RF-05 y RF-11. Gateway y Keycloak sostienen
+el control de acceso de RNF-06 y las comunicaciones protegidas de RNF-08.
+El flujo de avisos de RF-05 forma parte de la PoC y se verificará de
+extremo a extremo al incorporar el consumidor.

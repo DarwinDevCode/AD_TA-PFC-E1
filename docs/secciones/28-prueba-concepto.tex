@@ -1,0 +1,23 @@
+\section{Prueba de concepto de E2}
+\label{sec:poc-e2}
+
+La secuencia de aceptación prevista parte de un clon limpio. Después de
+completar la configuración local, se levantan los contenedores con Compose
+y se comprueba su salud. Un coordinador crea una convocatoria de prueba y
+un estudiante registra una postulación. Se consulta el mismo registro y
+se verifica que el aviso corresponda a su identificador. Este flujo
+requiere el Gateway, Keycloak, Postulaciones, Notificaciones, RabbitMQ y
+las tres bases PostgreSQL.
+
+Las verificaciones locales cubrieron el Compose de infraestructura y las
+cuatro operaciones de Postulaciones con PostgreSQL. Se comprobó que un
+registro duplicado se rechaza y que los usuarios sin permiso no pueden
+consultar registros ajenos. En una prueba con RabbitMQ detenido, el alta
+respondió 201 y el evento pendiente se entregó a una cola de prueba al
+recuperar RabbitMQ.
+
+Quedan por ejecutar el flujo anterior con tokens de Keycloak y la cola de
+Notificaciones, y la prueba de indisponibilidad de Postulaciones desde
+el Gateway. Las capturas de aceptación se tomarán sobre la PoC integrada.
+Elegibilidad, Evaluación y Seguimiento quedan fuera de la ejecución de
+esta PoC y se implementarán en la Semana 7.
