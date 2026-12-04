@@ -1,0 +1,84 @@
+{
+  "realm": "sgac",
+  "displayName": "SGAC - Sistema de Gestión de Ayudantías de Cátedra",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "permanentLockout": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": false,
+  "roles": {
+    "realm": [
+      { "name": "estudiante", "description": "Postula a convocatorias; como ayudante registra planificación y sesiones" },
+      { "name": "docente", "description": "Avala postulantes y revisa los informes del ayudante" },
+      { "name": "coordinador", "description": "Publica convocatorias, revisa documentos y publica resultados" },
+      { "name": "comision", "description": "Registra los puntajes de méritos y oposición" },
+      { "name": "decano", "description": "Aprueba resoluciones y la emisión del certificado" },
+      { "name": "administrador", "description": "Configura plantillas, criterios, rúbricas, roles y permisos" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "sgac-web",
+      "name": "Cliente web del SGAC (Angular)",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
+    },
+    {
+      "clientId": "sgac-pruebas",
+      "name": "Cliente de pruebas de la PoC (solo entorno local)",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "estudiante.prueba",
+      "enabled": true,
+      "email": "estudiante.prueba@sgac.test",
+      "emailVerified": true,
+      "firstName": "Estudiante",
+      "lastName": "De Prueba",
+      "realmRoles": ["estudiante"],
+      "credentials": [
+        { "type": "password", "value": "${PRUEBAS_CLAVE_USUARIOS}", "temporary": false }
+      ]
+    },
+    {
+      "username": "coordinador.prueba",
+      "enabled": true,
+      "email": "coordinador.prueba@sgac.test",
+      "emailVerified": true,
+      "firstName": "Coordinador",
+      "lastName": "De Prueba",
+      "realmRoles": ["coordinador"],
+      "credentials": [
+        { "type": "password", "value": "${PRUEBAS_CLAVE_USUARIOS}", "temporary": false }
+      ]
+    }
+  ]
+}
