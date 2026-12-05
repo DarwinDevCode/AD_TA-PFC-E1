@@ -3,7 +3,7 @@
 
 La infraestructura de la PoC separa Identidad, Postulaciones y Notificaciones
 en tres instancias de PostgreSQL, con un volumen y una red interna por base.
-RabbitMQ mantiene su propio volumen y se conecta a la red de servicios. Los
+RabbitMQ mantiene su propio volumen y un nombre de nodo estable, y se conecta a la red de servicios. Los
 cuatro contenedores de infraestructura carecen de puertos publicados al host.
 
 \begin{verbatim}

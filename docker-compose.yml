@@ -41,6 +41,7 @@ services:
       - notificaciones:/var/lib/postgresql/data
 
   rabbitmq:
+    hostname: rabbitmq
     image: "rabbitmq:${RABBITMQ_TAG:?Define RABBITMQ_TAG}"
     environment:
       RABBITMQ_DEFAULT_USER: "${RABBITMQ_USUARIO:?Define RABBITMQ_USUARIO}"

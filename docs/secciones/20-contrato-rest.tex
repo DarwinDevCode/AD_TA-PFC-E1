@@ -1,0 +1,12 @@
+\section{Contrato REST de E2}
+\label{sec:contrato-openapi-e2}
+El contrato provisional está en \path{api/openapi.yaml}. En el alcance
+local se ejecutan las cuatro operaciones de Postulaciones. La PoC
+completa agrega la consulta de Notificaciones. La especificación distingue
+la identidad del estudiante, que procede de \texttt{sub}, de los datos
+propios de la solicitud. Las altas devuelven 201 con \texttt{Location},
+los listados se paginan y los errores emplean
+\path{application/problem+json}. La validación formal y la comparación
+de las respuestas se registran en \path{docs/verificacion-e2.md}.
+Las operaciones internas y las rutas de la Semana 7 requieren la versión
+congelada del contrato.

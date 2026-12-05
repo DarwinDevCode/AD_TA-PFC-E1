@@ -1,0 +1,10 @@
+\section{Comunicación asincrónica de E2}
+\label{sec:comunicacion-asincronica-e2}
+Al registrar una postulación se guardan el alta, el historial y el
+evento del outbox en la misma transacción. El publicador envía mensajes
+persistentes al intercambio \path{sgac.eventos} y conserva el mismo
+identificador en cada reintento. El esquema del evento se encuentra en
+\path{api/eventos/postulacion-estado-cambiado-v1.schema.json}.
+RabbitMQ puede confirmar la publicación antes de que el consumidor
+registre el aviso. La idempotencia y la cola de descartes se comprobarán
+cuando se integre Notificaciones.
