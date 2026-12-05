@@ -1,0 +1,71 @@
+services:
+  bd-identidad:
+    image: "postgres:${POSTGRES_TAG:?Define POSTGRES_TAG}"
+    environment:
+      POSTGRES_DB: identidad
+      POSTGRES_USER: "${BD_IDENTIDAD_USUARIO:?Define BD_IDENTIDAD_USUARIO}"
+      POSTGRES_PASSWORD: "${BD_IDENTIDAD_CLAVE:?Define BD_IDENTIDAD_CLAVE}"
+      PGDATA: /var/lib/postgresql/data/sgac
+    healthcheck: &salud-postgres
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    networks: [datos-identidad]
+    volumes:
+      - identidad:/var/lib/postgresql/data
+
+  bd-postulaciones:
+    image: "postgres:${POSTGRES_TAG:?Define POSTGRES_TAG}"
+    environment:
+      POSTGRES_DB: postulaciones
+      POSTGRES_USER: "${BD_POSTULACIONES_USUARIO:?Define BD_POSTULACIONES_USUARIO}"
+      POSTGRES_PASSWORD: "${BD_POSTULACIONES_CLAVE:?Define BD_POSTULACIONES_CLAVE}"
+      PGDATA: /var/lib/postgresql/data/sgac
+    healthcheck: *salud-postgres
+    networks: [datos-postulaciones]
+    volumes:
+      - postulaciones:/var/lib/postgresql/data
+
+  bd-notificaciones:
+    image: "postgres:${POSTGRES_TAG:?Define POSTGRES_TAG}"
+    environment:
+      POSTGRES_DB: notificaciones
+      POSTGRES_USER: "${BD_NOTIFICACIONES_USUARIO:?Define BD_NOTIFICACIONES_USUARIO}"
+      POSTGRES_PASSWORD: "${BD_NOTIFICACIONES_CLAVE:?Define BD_NOTIFICACIONES_CLAVE}"
+      PGDATA: /var/lib/postgresql/data/sgac
+    healthcheck: *salud-postgres
+    networks: [datos-notificaciones]
+    volumes:
+      - notificaciones:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: "rabbitmq:${RABBITMQ_TAG:?Define RABBITMQ_TAG}"
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USUARIO:?Define RABBITMQ_USUARIO}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_CLAVE:?Define RABBITMQ_CLAVE}"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [servicios]
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+
+networks:
+  servicios: {}
+  datos-identidad:
+    internal: true
+  datos-postulaciones:
+    internal: true
+  datos-notificaciones:
+    internal: true
+
+volumes:
+  identidad: {}
+  postulaciones: {}
+  notificaciones: {}
+  rabbitmq: {}
