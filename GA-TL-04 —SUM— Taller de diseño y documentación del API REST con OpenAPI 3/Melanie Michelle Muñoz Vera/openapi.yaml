@@ -1,0 +1,808 @@
+openapi: 3.0.3
+info:
+  title: SGAC - API de Postulaciones
+  version: 1.0.0
+  description: Contrato individual del taller GA-TL-04 para gestionar postulaciones a ayudantías de cátedra.
+    Toma como base el alta y la consulta individual de la PoC E2 y propone el listado, la subsanación
+    documental y el retiro lógico. El retiro amplía RF-02 a efectos del taller. La verificación académica
+    y los avisos quedan fuera de este contrato.
+servers:
+- url: http://localhost:8080
+  description: Gateway SGAC en desarrollo local
+security:
+- BearerAuth: []
+paths:
+  /api/v1/postulaciones:
+    get:
+      operationId: listarPostulaciones
+      summary: Listar mis postulaciones
+      description: Disponible para estudiantes. Devuelve las postulaciones del titular del JWT, incluidas
+        las retiradas. Orden fijo por fechaRegistro descendente y, en caso de empate, por id ascendente.
+        Una página fuera del rango devuelve contenido vacío y conserva los totales.
+      x-requisitos:
+      - RF-05
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: Índice de página con base cero.
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        description: Tamaño máximo de la página.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        example: 20
+      responses:
+        '200':
+          description: Página de postulaciones propias.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaPostulaciones'
+              example:
+                contenido:
+                - id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+                  convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+                  documentos:
+                  - nombre: Historial académico
+                    referencia: anexos/historial-academico-2026-2.pdf
+                  estudianteId: uteq-est-20240837
+                  estado: OBSERVADA
+                  validacion: CUMPLE
+                  fechaRegistro: '2026-11-24T14:30:00Z'
+                  observaciones:
+                  - documento: Historial académico
+                    mensaje: Adjunte el historial académico con firma institucional.
+                    fecha: '2026-11-24T16:10:00Z'
+                pagina: 0
+                tamano: 20
+                totalElementos: 1
+                totalPaginas: 1
+        '400':
+          description: page debe ser mayor o igual a 0 y size debe estar entre 1 y 100.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 400
+                error: Bad Request
+                message: page debe ser mayor o igual a 0 y size debe estar entre 1 y 100.
+                path: /api/v1/postulaciones
+        '401':
+          description: Se requiere un token Bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 401
+                error: Unauthorized
+                message: Se requiere un token Bearer válido.
+                path: /api/v1/postulaciones
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer realm="sgac"
+        '403':
+          description: La identidad no tiene permiso para esta operación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 403
+                error: Forbidden
+                message: La identidad no tiene permiso para esta operación.
+                path: /api/v1/postulaciones
+        '500':
+          description: Ocurrió un error interno al procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 500
+                error: Internal Server Error
+                message: Ocurrió un error interno al procesar la solicitud.
+                path: /api/v1/postulaciones
+    post:
+      operationId: crearPostulacion
+      summary: Enviar una postulación
+      description: Disponible para estudiantes. La identidad se deriva del campo sub del JWT. Requiere
+        convocatoria abierta y anexos requeridos. Solo se registra una postulación por estudiante y convocatoria.
+        La recepción se confirma con estado ENVIADA y validación PENDIENTE.
+      x-requisitos:
+      - RF-02
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaPostulacion'
+            example:
+              convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+              documentos:
+              - nombre: Historial académico
+                referencia: anexos/historial-academico-2026-2.pdf
+      responses:
+        '201':
+          description: Postulación registrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+                convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+                documentos:
+                - nombre: Historial académico
+                  referencia: anexos/historial-academico-2026-2.pdf
+                estudianteId: uteq-est-20240837
+                estado: ENVIADA
+                validacion: PENDIENTE
+                fechaRegistro: '2026-11-24T14:30:00Z'
+                observaciones: []
+          headers:
+            Location:
+              description: Ruta relativa al origen de la postulación creada.
+              schema:
+                type: string
+              example: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '400':
+          description: Falta adjuntar el historial académico requerido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 400
+                error: Bad Request
+                message: Falta adjuntar el historial académico requerido.
+                path: /api/v1/postulaciones
+        '401':
+          description: Se requiere un token Bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 401
+                error: Unauthorized
+                message: Se requiere un token Bearer válido.
+                path: /api/v1/postulaciones
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer realm="sgac"
+        '403':
+          description: La identidad no tiene permiso para esta operación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 403
+                error: Forbidden
+                message: La identidad no tiene permiso para esta operación.
+                path: /api/v1/postulaciones
+        '404':
+          description: La convocatoria indicada no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 404
+                error: Not Found
+                message: La convocatoria indicada no existe.
+                path: /api/v1/postulaciones
+        '409':
+          description: Ya existe una postulación para esta convocatoria o el plazo está cerrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 409
+                error: Conflict
+                message: Ya existe una postulación para esta convocatoria o el plazo está cerrado.
+                path: /api/v1/postulaciones
+        '500':
+          description: Ocurrió un error interno al procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 500
+                error: Internal Server Error
+                message: Ocurrió un error interno al procesar la solicitud.
+                path: /api/v1/postulaciones
+  /api/v1/postulaciones/{id}:
+    parameters:
+    - $ref: '#/components/parameters/PostulacionId'
+    get:
+      operationId: obtenerPostulacion
+      summary: Consultar una postulación
+      description: Devuelve el estado persistido, la validación y las observaciones al titular o al coordinador
+        autorizado.
+      x-requisitos:
+      - RF-04
+      - RF-05
+      responses:
+        '200':
+          description: Detalle de la postulación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+                convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+                documentos:
+                - nombre: Historial académico
+                  referencia: anexos/historial-academico-2026-2.pdf
+                estudianteId: uteq-est-20240837
+                estado: OBSERVADA
+                validacion: CUMPLE
+                fechaRegistro: '2026-11-24T14:30:00Z'
+                observaciones:
+                - documento: Historial académico
+                  mensaje: Adjunte el historial académico con firma institucional.
+                  fecha: '2026-11-24T16:10:00Z'
+        '400':
+          description: El identificador debe ser un UUID válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 400
+                error: Bad Request
+                message: El identificador debe ser un UUID válido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '401':
+          description: Se requiere un token Bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 401
+                error: Unauthorized
+                message: Se requiere un token Bearer válido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer realm="sgac"
+        '403':
+          description: La identidad no tiene permiso para esta operación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 403
+                error: Forbidden
+                message: La identidad no tiene permiso para esta operación.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '404':
+          description: La postulación no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 404
+                error: Not Found
+                message: La postulación no existe.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '500':
+          description: Ocurrió un error interno al procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 500
+                error: Internal Server Error
+                message: Ocurrió un error interno al procesar la solicitud.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+    patch:
+      operationId: corregirPostulacion
+      summary: Sustituir documentos observados
+      description: Solo el titular puede sustituir los anexos observados dentro del plazo de subsanación.
+        La lista debe incluir todos y solo los anexos observados, identificados por su nombre único dentro
+        de la postulación. Los demás anexos se conservan. La postulación vuelve a ENVIADA para revisión
+        documental. Las observaciones resueltas salen de la vista vigente y se conservan en el historial.
+      x-requisitos:
+      - RF-04
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorreccionPostulacion'
+            example:
+              documentos:
+              - nombre: Historial académico
+                referencia: anexos/historial-academico-2026-2-firmado.pdf
+      responses:
+        '200':
+          description: Documentos sustituidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+                convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+                documentos:
+                - nombre: Historial académico
+                  referencia: anexos/historial-academico-2026-2-firmado.pdf
+                estudianteId: uteq-est-20240837
+                estado: ENVIADA
+                validacion: CUMPLE
+                fechaRegistro: '2026-11-24T14:30:00Z'
+                observaciones: []
+        '400':
+          description: La corrección debe identificar cada anexo observado por su nombre.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 400
+                error: Bad Request
+                message: La corrección debe identificar cada anexo observado por su nombre.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '401':
+          description: Se requiere un token Bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 401
+                error: Unauthorized
+                message: Se requiere un token Bearer válido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer realm="sgac"
+        '403':
+          description: La identidad no tiene permiso para esta operación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 403
+                error: Forbidden
+                message: La identidad no tiene permiso para esta operación.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '404':
+          description: La postulación no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 404
+                error: Not Found
+                message: La postulación no existe.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '409':
+          description: La postulación no está observada o el plazo de subsanación ha vencido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 409
+                error: Conflict
+                message: La postulación no está observada o el plazo de subsanación ha vencido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '500':
+          description: Ocurrió un error interno al procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 500
+                error: Internal Server Error
+                message: Ocurrió un error interno al procesar la solicitud.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+    delete:
+      operationId: retirarPostulacion
+      summary: Retirar una postulación
+      description: Solo el titular puede retirar su postulación mientras esté ENVIADA u OBSERVADA y la
+        convocatoria siga abierta. Cambia a RETIRADA, queda fuera del concurso y se conserva para consulta
+        y auditoría. Repetir el retiro devuelve el mismo registro retirado.
+      x-requisitos:
+      - RF-02
+      responses:
+        '200':
+          description: Estado final de la postulación retirada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+                convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+                documentos:
+                - nombre: Historial académico
+                  referencia: anexos/historial-academico-2026-2-firmado.pdf
+                estudianteId: uteq-est-20240837
+                estado: RETIRADA
+                validacion: CUMPLE
+                fechaRegistro: '2026-11-24T14:30:00Z'
+                observaciones: []
+        '400':
+          description: El identificador debe ser un UUID válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 400
+                error: Bad Request
+                message: El identificador debe ser un UUID válido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '401':
+          description: Se requiere un token Bearer válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 401
+                error: Unauthorized
+                message: Se requiere un token Bearer válido.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer realm="sgac"
+        '403':
+          description: La identidad no tiene permiso para esta operación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 403
+                error: Forbidden
+                message: La identidad no tiene permiso para esta operación.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '404':
+          description: La postulación no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 404
+                error: Not Found
+                message: La postulación no existe.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '409':
+          description: La postulación ya entró a evaluación o la convocatoria está cerrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 409
+                error: Conflict
+                message: La postulación ya entró a evaluación o la convocatoria está cerrada.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+        '500':
+          description: Ocurrió un error interno al procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-24T16:10:00Z'
+                status: 500
+                error: Internal Server Error
+                message: Ocurrió un error interno al procesar la solicitud.
+                path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PostulacionId:
+      name: id
+      in: path
+      required: true
+      description: Identificador de la postulación.
+      schema:
+        type: string
+        format: uuid
+      example: 7d49547d-6334-4c8d-895d-7f0329fd83da
+  schemas:
+    Documento:
+      type: object
+      additionalProperties: false
+      required:
+      - nombre
+      - referencia
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        referencia:
+          type: string
+          minLength: 1
+          maxLength: 350
+      example:
+        nombre: Historial académico
+        referencia: anexos/historial-academico-2026-2.pdf
+    Observacion:
+      type: object
+      additionalProperties: false
+      required:
+      - documento
+      - mensaje
+      - fecha
+      properties:
+        documento:
+          type: string
+          minLength: 1
+          maxLength: 150
+        mensaje:
+          type: string
+          minLength: 1
+          maxLength: 500
+        fecha:
+          type: string
+          format: date-time
+      example:
+        documento: Historial académico
+        mensaje: Adjunte el historial académico con firma institucional.
+        fecha: '2026-11-24T16:10:00Z'
+    NuevaPostulacion:
+      type: object
+      additionalProperties: false
+      required:
+      - convocatoriaId
+      - documentos
+      properties:
+        convocatoriaId:
+          type: string
+          format: uuid
+        documentos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Documento'
+      example:
+        convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+        documentos:
+        - nombre: Historial académico
+          referencia: anexos/historial-academico-2026-2.pdf
+    CorreccionPostulacion:
+      type: object
+      additionalProperties: false
+      required:
+      - documentos
+      properties:
+        documentos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Documento'
+      example:
+        documentos:
+        - nombre: Historial académico
+          referencia: anexos/historial-academico-2026-2-firmado.pdf
+    Postulacion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - convocatoriaId
+      - documentos
+      - estudianteId
+      - estado
+      - validacion
+      - fechaRegistro
+      - observaciones
+      properties:
+        id:
+          type: string
+          format: uuid
+        convocatoriaId:
+          type: string
+          format: uuid
+        documentos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Documento'
+        estudianteId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Identificador del titular, derivado del campo sub del JWT.
+        estado:
+          type: string
+          enum:
+          - ENVIADA
+          - OBSERVADA
+          - EN_EVALUACION
+          - RETIRADA
+        validacion:
+          type: string
+          enum:
+          - PENDIENTE
+          - CUMPLE
+          - NO_CUMPLE
+          - DATO_FALTANTE
+          - SIN_REGISTRO_ACADEMICO
+        fechaRegistro:
+          type: string
+          format: date-time
+        observaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observacion'
+      example:
+        id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+        convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+        documentos:
+        - nombre: Historial académico
+          referencia: anexos/historial-academico-2026-2.pdf
+        estudianteId: uteq-est-20240837
+        estado: ENVIADA
+        validacion: PENDIENTE
+        fechaRegistro: '2026-11-24T14:30:00Z'
+        observaciones: []
+    PaginaPostulaciones:
+      type: object
+      additionalProperties: false
+      required:
+      - contenido
+      - pagina
+      - tamano
+      - totalElementos
+      - totalPaginas
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Postulacion'
+        pagina:
+          type: integer
+          minimum: 0
+        tamano:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElementos:
+          type: integer
+          minimum: 0
+          format: int64
+        totalPaginas:
+          type: integer
+          minimum: 0
+      example:
+        contenido:
+        - id: 7d49547d-6334-4c8d-895d-7f0329fd83da
+          convocatoriaId: 4608dc38-9df3-4a06-a028-0b6d8799192e
+          documentos:
+          - nombre: Historial académico
+            referencia: anexos/historial-academico-2026-2.pdf
+          estudianteId: uteq-est-20240837
+          estado: OBSERVADA
+          validacion: CUMPLE
+          fechaRegistro: '2026-11-24T14:30:00Z'
+          observaciones:
+          - documento: Historial académico
+            mensaje: Adjunte el historial académico con firma institucional.
+            fecha: '2026-11-24T16:10:00Z'
+        pagina: 0
+        tamano: 20
+        totalElementos: 1
+        totalPaginas: 1
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - timestamp
+      - status
+      - error
+      - message
+      - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          enum:
+          - 400
+          - 401
+          - 403
+          - 404
+          - 409
+          - 500
+        error:
+          type: string
+          enum:
+          - Bad Request
+          - Unauthorized
+          - Forbidden
+          - Not Found
+          - Conflict
+          - Internal Server Error
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        path:
+          type: string
+          minLength: 1
+          maxLength: 500
+      example:
+        timestamp: '2026-11-24T16:10:00Z'
+        status: 404
+        error: Not Found
+        message: La postulación no existe.
+        path: /api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da
