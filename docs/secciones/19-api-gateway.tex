@@ -82,7 +82,7 @@ Cada servicio tiene su propio disyuntor (Resilience4j), así que un servicio ca�
   \item \textbf{Reintentos}: solo los GET se reintentan, hasta 2 veces, con esperas de 100 a 400 ms. Un POST o un PUT no se reintenta, para no registrar dos veces la misma postulación.
 \end{itemize}
 
-En la PoC, con Notificaciones ausente, el gateway respondió 503 en unos 1,9 s; con el disyuntor ya abierto, en unos 20 ms. Durante ese tiempo, las rutas de Postulaciones siguieron respondiendo. Con Keycloak detenido, un token vigente siguió obteniendo 200, porque las claves estaban en caché; solo el inicio de sesión respondió 503. Tras recuperar un servicio, el disyuntor puede tardar hasta 30 s en dejarlo pasar de nuevo.
+En la PoC con los ocho contenedores, al detener Notificaciones el gateway respondió 503 en 1,86 s; con el disyuntor ya abierto, la respuesta tarda unos 20 ms. Durante ese tiempo, las rutas de Postulaciones siguieron respondiendo y el evento de una postulación nueva quedó en la cola hasta que Notificaciones volvió. Con Keycloak detenido, un token vigente siguió obteniendo 200, porque las claves estaban en caché; solo el inicio de sesión respondió 503. Tras recuperar un servicio, el disyuntor puede tardar hasta 30 s en dejarlo pasar de nuevo.
 
 \subsection{Implementado y diseñado}
 
@@ -106,7 +106,7 @@ Validación del JWT y 401 sin token & Implementado & \path{SeguridadGateway.java
 403 en rutas no declaradas & Implementado & Prueba de ruta no declarada con token válido \\ \addlinespace
 Cuota con 429 y \texttt{Retry-After} & Implementado & \path{LimiteSolicitudes.java}; prueba de cuota agotada \\ \addlinespace
 Disyuntor, espera de 3 s y 503 & Implementado & \path{Resiliencia.java}; prueba de servicio caído, que exige el 503 en menos de 3,5 s \\ \addlinespace
-Rutas de Postulaciones, Notificaciones y Keycloak & Implementado & \path{application.yml}; verificación con Docker del 4 de diciembre en \path{gateway/README.md} \\ \addlinespace
+Rutas de Postulaciones, Notificaciones y Keycloak & Implementado & \path{application.yml}; verificaciones con Docker del 4 y 5 de diciembre en \path{gateway/README.md} \\ \addlinespace
 CORS para el cliente web & Configurado & Origen \texttt{http://localhost:4200}; se prueba cuando exista el cliente Angular \\ \addlinespace
 Rutas de Evaluación y Seguimiento & Diseñado & Tabla~\ref{tab:rutas-gateway}; Semana 7 \\ \addlinespace
 TLS en la entrada (RNF-08) & Diseñado & ADR-006; la PoC usa HTTP en la máquina local \\ \addlinespace
