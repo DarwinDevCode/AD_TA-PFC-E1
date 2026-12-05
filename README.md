@@ -63,9 +63,30 @@ docker compose ps
 docker compose down
 ```
 
-Esta fase arranca las tres bases aisladas y RabbitMQ. El flujo de E2
-a través del Gateway se verificará cuando se incorporen las aplicaciones
-y Keycloak.
+### PoC autenticada de Postulaciones
+
+Con `gateway/`, `infra/keycloak/` y `src/postulaciones/` en la misma
+copia de trabajo, completa en `.env` las credenciales locales de Keycloak y
+la contraseña de los usuarios de prueba. Los componentes están en la
+[rama de arquitectura y gateway](https://github.com/DarwinDevCode/AD_TA-PFC-E1/tree/feat/E2-arquitectura-gateway-darwin)
+y la [PR de Postulaciones](https://github.com/DarwinDevCode/AD_TA-PFC-E1/pull/66).
+Si cambias el puerto del Gateway, ajusta el puerto en el emisor externo.
+Mantén la URL interna de JWKS apuntando a Keycloak dentro de Docker.
+
+```sh
+docker compose -f docker-compose.yml -f compose.poc.yml config --quiet
+docker compose -f docker-compose.yml -f compose.poc.yml up --build -d --wait --wait-timeout 240
+docker compose -f docker-compose.yml -f compose.poc.yml ps
+docker compose -f docker-compose.yml -f compose.poc.yml down
+```
+
+Compose levanta siete contenedores: las tres bases, RabbitMQ, Gateway,
+Keycloak y Postulaciones. El único puerto publicado de la prueba es el del
+Gateway en `127.0.0.1`. Usa el cliente local `sgac-pruebas` y las
+cuentas de prueba descritas en
+[la ficha de Keycloak](https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/feat/E2-arquitectura-gateway-darwin/infra/keycloak/README.md)
+para crear una convocatoria como coordinador y postular como estudiante.
+El flujo de avisos queda pendiente del servicio de Notificaciones.
 
 ## Ejecución del esqueleto
 
