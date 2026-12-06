@@ -75,3 +75,26 @@ services:
       retries: 12
       start_period: 40s
     networks: [servicios, datos-postulaciones]
+
+  notificaciones:
+    build: ./src/notificaciones
+    environment:
+      <<: *identidad-jwt
+      BD_NOTIFICACIONES_URL: jdbc:postgresql://bd-notificaciones:5432/notificaciones
+      BD_NOTIFICACIONES_USUARIO: "${BD_NOTIFICACIONES_USUARIO:?Define BD_NOTIFICACIONES_USUARIO}"
+      BD_NOTIFICACIONES_CLAVE: "${BD_NOTIFICACIONES_CLAVE:?Define BD_NOTIFICACIONES_CLAVE}"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USUARIO: "${RABBITMQ_USUARIO:?Define RABBITMQ_USUARIO}"
+      RABBITMQ_CLAVE: "${RABBITMQ_CLAVE:?Define RABBITMQ_CLAVE}"
+    depends_on:
+      bd-notificaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8085/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    networks: [servicios, datos-notificaciones]

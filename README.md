@@ -65,7 +65,8 @@ docker compose down
 
 ### PoC autenticada de Postulaciones
 
-Con `gateway/`, `infra/keycloak/` y `src/postulaciones/` en la misma
+Con `gateway/`, `infra/keycloak/` y `src/postulaciones/`,
+y `src/notificaciones/` en la misma
 copia de trabajo, completa en `.env` las credenciales locales de Keycloak y
 la contraseña de los usuarios de prueba. Los componentes están en la
 [rama de arquitectura y gateway](https://github.com/DarwinDevCode/AD_TA-PFC-E1/tree/feat/E2-arquitectura-gateway-darwin)
@@ -80,13 +81,13 @@ docker compose -f docker-compose.yml -f compose.poc.yml ps
 docker compose -f docker-compose.yml -f compose.poc.yml down
 ```
 
-Compose levanta siete contenedores: las tres bases, RabbitMQ, Gateway,
-Keycloak y Postulaciones. El único puerto publicado de la prueba es el del
+Compose levanta ocho contenedores: las tres bases, RabbitMQ, Gateway,
+Keycloak, Postulaciones y Notificaciones. El único puerto publicado de la prueba es el del
 Gateway en `127.0.0.1`. Usa el cliente local `sgac-pruebas` y las
 cuentas de prueba descritas en
 [la ficha de Keycloak](https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/feat/E2-arquitectura-gateway-darwin/infra/keycloak/README.md)
 para crear una convocatoria como coordinador y postular como estudiante.
-El flujo de avisos queda pendiente del servicio de Notificaciones.
+Consulta los avisos del estudiante en `GET /api/v1/notificaciones` con su token.
 
 ## Ejecución del esqueleto
 
