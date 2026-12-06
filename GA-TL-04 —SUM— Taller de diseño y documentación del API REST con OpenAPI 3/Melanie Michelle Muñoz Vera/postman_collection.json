@@ -1,0 +1,452 @@
+{
+  "info": {
+    "name": "SGAC - Postulaciones | GA-TL-04",
+    "description": "Ejemplos del contrato OpenAPI 3.0.3, versión 1.0.0. Configure baseUrl y un JWT de estudiante en token para enviar solicitudes al entorno elegido. El listado, la subsanación y el retiro son propuestas del taller.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar mis postulaciones",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "postulaciones"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Disponible para estudiantes. Devuelve las postulaciones del titular del JWT, incluidas las retiradas. Orden fijo por fechaRegistro descendente y, en caso de empate, por id ascendente. Una página fuera del rango devuelve contenido vacío y conserva los totales."
+      },
+      "response": [
+        {
+          "name": "200 - Página de postulaciones propias.",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Disponible para estudiantes. Devuelve las postulaciones del titular del JWT, incluidas las retiradas. Orden fijo por fechaRegistro descendente y, en caso de empate, por id ascendente. Una página fuera del rango devuelve contenido vacío y conserva los totales."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"7d49547d-6334-4c8d-895d-7f0329fd83da\",\n      \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n      \"documentos\": [\n        {\n          \"nombre\": \"Historial académico\",\n          \"referencia\": \"anexos/historial-academico-2026-2.pdf\"\n        }\n      ],\n      \"estudianteId\": \"uteq-est-20240837\",\n      \"estado\": \"OBSERVADA\",\n      \"validacion\": \"CUMPLE\",\n      \"fechaRegistro\": \"2026-11-24T14:30:00Z\",\n      \"observaciones\": [\n        {\n          \"documento\": \"Historial académico\",\n          \"mensaje\": \"Adjunte el historial académico con firma institucional.\",\n          \"fecha\": \"2026-11-24T16:10:00Z\"\n        }\n      ]\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 20,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+        }
+      ]
+    },
+    {
+      "name": "Enviar una postulación",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/postulaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "postulaciones"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Disponible para estudiantes. La identidad se deriva del campo sub del JWT. Requiere convocatoria abierta y anexos requeridos. Solo se registra una postulación por estudiante y convocatoria. La recepción se confirma con estado ENVIADA y validación PENDIENTE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2.pdf\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 - Postulación registrada.",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones"
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Disponible para estudiantes. La identidad se deriva del campo sub del JWT. Requiere convocatoria abierta y anexos requeridos. Solo se registra una postulación por estudiante y convocatoria. La recepción se confirma con estado ENVIADA y validación PENDIENTE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2.pdf\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/postulaciones/7d49547d-6334-4c8d-895d-7f0329fd83da"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"7d49547d-6334-4c8d-895d-7f0329fd83da\",\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2.pdf\"\n    }\n  ],\n  \"estudianteId\": \"uteq-est-20240837\",\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"PENDIENTE\",\n  \"fechaRegistro\": \"2026-11-24T14:30:00Z\",\n  \"observaciones\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una postulación",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "postulaciones",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Devuelve el estado persistido, la validación y las observaciones al titular o al coordinador autorizado."
+      },
+      "response": [
+        {
+          "name": "200 - Detalle de la postulación.",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Devuelve el estado persistido, la validación y las observaciones al titular o al coordinador autorizado."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"7d49547d-6334-4c8d-895d-7f0329fd83da\",\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2.pdf\"\n    }\n  ],\n  \"estudianteId\": \"uteq-est-20240837\",\n  \"estado\": \"OBSERVADA\",\n  \"validacion\": \"CUMPLE\",\n  \"fechaRegistro\": \"2026-11-24T14:30:00Z\",\n  \"observaciones\": [\n    {\n      \"documento\": \"Historial académico\",\n      \"mensaje\": \"Adjunte el historial académico con firma institucional.\",\n      \"fecha\": \"2026-11-24T16:10:00Z\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Sustituir documentos observados",
+      "request": {
+        "method": "PATCH",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "postulaciones",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Solo el titular puede sustituir los anexos observados dentro del plazo de subsanación. La lista debe incluir todos y solo los anexos observados, identificados por su nombre único dentro de la postulación. Los demás anexos se conservan. La postulación vuelve a ENVIADA para revisión documental. Las observaciones resueltas salen de la vista vigente y se conservan en el historial.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2-firmado.pdf\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Documentos sustituidos.",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solo el titular puede sustituir los anexos observados dentro del plazo de subsanación. La lista debe incluir todos y solo los anexos observados, identificados por su nombre único dentro de la postulación. Los demás anexos se conservan. La postulación vuelve a ENVIADA para revisión documental. Las observaciones resueltas salen de la vista vigente y se conservan en el historial.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2-firmado.pdf\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"7d49547d-6334-4c8d-895d-7f0329fd83da\",\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2-firmado.pdf\"\n    }\n  ],\n  \"estudianteId\": \"uteq-est-20240837\",\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"CUMPLE\",\n  \"fechaRegistro\": \"2026-11-24T14:30:00Z\",\n  \"observaciones\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Retirar una postulación",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "postulaciones",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Solo el titular puede retirar su postulación mientras esté ENVIADA u OBSERVADA y la convocatoria siga abierta. Cambia a RETIRADA, queda fuera del concurso y se conserva para consulta y auditoría. Repetir el retiro devuelve el mismo registro retirado."
+      },
+      "response": [
+        {
+          "name": "200 - Estado final de la postulación retirada.",
+          "originalRequest": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "7d49547d-6334-4c8d-895d-7f0329fd83da"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solo el titular puede retirar su postulación mientras esté ENVIADA u OBSERVADA y la convocatoria siga abierta. Cambia a RETIRADA, queda fuera del concurso y se conserva para consulta y auditoría. Repetir el retiro devuelve el mismo registro retirado."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"7d49547d-6334-4c8d-895d-7f0329fd83da\",\n  \"convocatoriaId\": \"4608dc38-9df3-4a06-a028-0b6d8799192e\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Historial académico\",\n      \"referencia\": \"anexos/historial-academico-2026-2-firmado.pdf\"\n    }\n  ],\n  \"estudianteId\": \"uteq-est-20240837\",\n  \"estado\": \"RETIRADA\",\n  \"validacion\": \"CUMPLE\",\n  \"fechaRegistro\": \"2026-11-24T14:30:00Z\",\n  \"observaciones\": []\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ El token de acceso es un JWT firmado con RS256 por Keycloak. Lleva la identidad 
 
 \subsection{Verificación}
 
-El token se verifica dos veces. El gateway comprueba la firma, la expiración y el emisor antes de enrutar (sección~\ref{sec:api-gateway}). Después, cada servicio vuelve a verificarlo con la misma configuración y además comprueba el rol y la propiedad del recurso. Postulaciones ya lo hace en la PoC con Spring Security. La segunda verificación evita que un contenedor de la red interna pueda llamar a un servicio sin token, aunque se salte el gateway.
+El token se verifica dos veces. El gateway comprueba la firma, la expiración y el emisor antes de enrutar (sección~\ref{sec:api-gateway}). Después, cada servicio vuelve a verificarlo con la misma configuración y además comprueba el rol y la propiedad del recurso. Postulaciones y Notificaciones lo hacen en la PoC con Spring Security, y el mismo token de Keycloak se aceptó en el gateway y en los dos servicios. La segunda verificación evita que un contenedor de la red interna pueda llamar a un servicio sin token, aunque se salte el gateway.
 
 Ni el gateway ni los servicios consultan a Keycloak por cada solicitud. Descargan las claves públicas del JWKS (I-18) por la red interna y las guardan en caché. Por eso, si Keycloak se detiene, los tokens vigentes siguen siendo aceptados y solo falla el inicio de sesión; así se comprobó en la PoC.
 

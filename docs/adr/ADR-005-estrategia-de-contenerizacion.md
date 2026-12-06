@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesto. La infraestructura queda en docker-compose.yml y compose.poc.yml agrega Gateway, Keycloak y Postulaciones con las versiones, rutas de salud y dependencias del acuerdo técnico del 4 de diciembre. La incorporación de Notificaciones y la aceptación del ADR quedan pendientes.
+Propuesto. La infraestructura queda en docker-compose.yml y compose.poc.yml agrega Gateway, Keycloak, Postulaciones y Notificaciones con las versiones, rutas de salud y dependencias del acuerdo técnico del 4 de diciembre. La aceptación del ADR queda pendiente de confirmación del equipo.
 
 ## Contexto
 
@@ -15,7 +15,7 @@ La PoC de E2 reúne Gateway, Keycloak, Postulaciones, Notificaciones, RabbitMQ y
 | Imágenes Java | JDK en una etapa o construcción y ejecución separadas | Compilar con Java 21 y Maven Wrapper. Copiar el artefacto a una imagen JRE con usuario sin privilegios y la herramienta del chequeo de salud. |
 | Persistencia | Instancia compartida con bases lógicas o PostgreSQL separado | Un contenedor y volumen por dueño de datos: Identidad, Postulaciones y Notificaciones. RabbitMQ conserva sus datos en un volumen propio. |
 | Redes | Una red compartida o redes de datos separadas | Usar la red de servicios para los procesos que se comunican entre sí y una red interna por base. Conectar cada base solo con su dueño. Solo Gateway publica un puerto en la PoC completa. |
-| Salud y arranque | Orden de creación o dependencias con salud | PostgreSQL usa pg_isready y RabbitMQ comprueba sus listeners. Gateway y Postulaciones usan Actuator y Keycloak usa el endpoint de disponibilidad del puerto de gestión. Keycloak y Postulaciones esperan a su base. Gateway espera a Keycloak y conserva su respuesta 503 ante una caída de sus destinos. Postulaciones puede arrancar y guardar eventos en el outbox aunque RabbitMQ no esté disponible. |
+| Salud y arranque | Orden de creación o dependencias con salud | PostgreSQL usa pg_isready y RabbitMQ comprueba sus listeners. Gateway, Postulaciones y Notificaciones usan Actuator y Keycloak usa el endpoint de disponibilidad del puerto de gestión. Keycloak, Postulaciones y Notificaciones esperan a su base. Notificaciones espera también a RabbitMQ. Gateway espera a Keycloak y conserva su respuesta 503 ante una caída de sus destinos. Postulaciones puede arrancar y guardar eventos en el outbox aunque RabbitMQ no esté disponible. |
 | Secretos | Variables locales o Docker secrets | Inyectar credenciales locales por servicio mediante un .env ignorado; .env.example enumera las variables. La gestión de secretos de producción se evaluará para otro entorno. |
 
 ## Consecuencias
@@ -28,4 +28,4 @@ La prueba desde copias limpias de las ramas de Gateway y Postulaciones levantó 
 
 ## Evidencia pendiente
 
-La prueba de aceptación completa requiere el contenedor de Notificaciones, ocho servicios saludables y la comprobación del aviso recibido tras crear una postulación a través del Gateway.
+Darwin verificó los ocho contenedores y la entrega del aviso en la prueba del 5 de diciembre. Los resultados se recogen en gateway/README.md de la PR #79.

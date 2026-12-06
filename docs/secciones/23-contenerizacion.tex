@@ -15,7 +15,7 @@ networks:
 
 Este extracto de \texttt{docker-compose.yml} muestra la red compartida de
 servicios y una de las tres redes de datos. El archivo
-\texttt{compose.poc.yml} conecta Keycloak y Postulaciones a la red de
+\texttt{compose.poc.yml} conecta Keycloak, Postulaciones y Notificaciones a la red de
 servicios y a la red de su base respectiva. Gateway usa solo la red de
 servicios y publica su puerto en la interfaz local.
 
@@ -27,13 +27,12 @@ con \texttt{pg\_isready}; RabbitMQ comprueba sus puertos de escucha con
 
 El ADR-005 propone separar compilación y ejecución en los Dockerfile Java.
 La primera etapa compila con Java 21 y Maven Wrapper; la segunda arranca el
-JAR con un usuario sin privilegios. Keycloak y Postulaciones esperan a
+JAR con un usuario sin privilegios. Keycloak, Postulaciones y Notificaciones esperan a
 que su base esté saludable. Gateway espera a Keycloak. Gateway y
-Postulaciones exponen su salud por Actuator; Keycloak la comprueba en
-su puerto de gestión.
+Postulaciones y Notificaciones exponen su salud por Actuator; Keycloak la comprueba en
+su puerto de gestión. Notificaciones espera también a RabbitMQ.
 
-La prueba local dejó siete contenedores saludables. Desde Postulaciones
+Darwin registró una prueba integrada con ocho contenedores saludables. Desde Postulaciones
 se resolvió su propia base y las de Identidad y Notificaciones quedaron
 fuera de su red. Con un token de Keycloak, se creó una postulación por el
-Gateway (201) y se recuperó el mismo registro (200). Queda por incorporar
-Notificaciones y verificar la entrega del aviso.
+Gateway (201) y se recuperó el mismo registro (200). El mismo ensayo comprobó la entrega del aviso a Notificaciones.

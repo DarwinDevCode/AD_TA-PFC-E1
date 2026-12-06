@@ -88,3 +88,21 @@ Se levantaron el gateway, Keycloak 26.8.2 con el realm de `infra/keycloak/`, Pos
 | Conexión directa a `localhost:8081` | Rechazada: Postulaciones no publica su puerto |
 
 Tras recuperar un servicio, el disyuntor sigue abierto hasta 30 s y responde 503 en ese lapso; es el comportamiento configurado, no una falla. La resolución de nombres se limita a 500 ms porque el DNS de Docker tarda unos 4 s en responder por un contenedor que no existe, y eso superaba la espera de 3 s.
+
+## Verificación con los ocho contenedores (2026-12-05)
+
+Se clonó el repositorio en una carpeta limpia, se tomó la rama `integracion/E2-revision` y se añadió Notificaciones de la rama `feat/E2-48-notificaciones`, con su servicio en Compose según la ficha de su README. El `.env` tuvo claves aleatorias y no se guardó. Los ocho contenedores quedaron `healthy` y solo el gateway publicó un puerto (`127.0.0.1:8080`).
+
+| Comprobación | Resultado |
+| --- | --- |
+| `GET /api/v1/convocatorias` y `GET /api/v1/notificaciones` sin token | 401 `problem+json` |
+| Coordinador crea una convocatoria; estudiante intenta crearla | 201 con `Location`; 403 |
+| Estudiante postula; repite la postulación | 201 (`ENVIADA`, `PENDIENTE`); 409 |
+| `GET /api/v1/notificaciones` del estudiante | 200 con un aviso de su postulación; el coordinador no lo ve |
+| El mismo evento publicado dos veces | Un solo aviso |
+| Mensaje mal formado | Termina en `notificaciones.avisos.dlq` |
+| Notificaciones detenido | 503 `problem+json` en 1,86 s; las rutas de Postulaciones siguen en 200 y el evento nuevo espera en la cola |
+| Notificaciones reiniciado | El aviso pendiente se registra |
+| Resolución de nombres | Postulaciones solo resuelve `bd-postulaciones` y Notificaciones solo `bd-notificaciones` |
+
+El token se aceptó en el gateway y en los dos servicios. Para que la imagen de Notificaciones compile desde un clon hecho en Windows, `src/notificaciones/` necesita un `.gitattributes` que mantenga `mvnw` con fin de línea LF, como ya tienen `gateway/` y `src/postulaciones/`.

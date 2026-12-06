@@ -13,7 +13,7 @@ Keycloak 26.8.2 emite los JWT del SGAC (ADR-006). `realm-sgac.json` define el re
 
 ## Contraseña de los usuarios de prueba
 
-La importación del realm sustituye `${PRUEBAS_CLAVE_USUARIOS}` por el valor de esa variable de entorno del contenedor. Por eso no hace falta un script de inicialización. La sustitución se comprobó con Keycloak 26.8.2 y PostgreSQL 17.7: con la variable definida en el contenedor, los dos usuarios obtienen un token a través del gateway. Compose debe exigir la variable (`${PRUEBAS_CLAVE_USUARIOS:?...}`) para que Keycloak no arranque sin ella.
+La importación del realm sustituye `${PRUEBAS_CLAVE_USUARIOS}` por el valor de esa variable de entorno del contenedor. Por eso no hace falta un script de inicialización. La sustitución se comprobó con Keycloak 26.8.2 y PostgreSQL 17.7: con la variable definida en el contenedor, los dos usuarios obtienen un token a través del gateway. El 5 de diciembre, con los ocho contenedores de la PoC, ese token se aceptó en el gateway, en Postulaciones y en Notificaciones (`gateway/README.md`). Compose debe exigir la variable (`${PRUEBAS_CLAVE_USUARIOS:?...}`) para que Keycloak no arranque sin ella.
 
 La importación (`--import-realm`) solo crea el realm si no existe en `bd-identidad`. Para volver a importarlo después de cambiar el JSON, se elimina el volumen de la base: `docker compose down -v`.
 

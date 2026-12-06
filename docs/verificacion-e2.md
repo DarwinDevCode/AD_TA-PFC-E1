@@ -73,12 +73,28 @@ El control local de archivos de texto comprobó cinco patrones de
 credenciales y claves, sin coincidencias. El archivo .env sigue ignorado.
 Esto no sustituye la revisión del historial del commit de entrega.
 
+## Integración del 5 de diciembre
+
+Se incorporó Notificaciones de la PR #69 a la configuración de Compose.
+Se añadió una regla LF para su Maven Wrapper en la rama de integración.
+Con CRLF, la construcción Linux falló antes de arrancar la aplicación.
+
+Los resultados del ensayo de Darwin con ocho contenedores, entrega de
+avisos, deduplicación, cola de descartes y respuesta 503 están en
+[gateway/README.md](../gateway/README.md). Las secciones 19 y 22 ya
+incorporan esos resultados. El informe acumulativo se regeneró en
+55 páginas, sin referencias indefinidas.
+
 ## Cierre pendiente
 
-- Integrar Notificaciones, comprobar el aviso y su deduplicación, y validar
-  la PoC de ocho contenedores contra los contratos definitivos.
+- Integrar las PR en el orden acordado y verificar la PoC desde un clon de main
+  contra los contratos definitivos.
 - Tomar capturas de la entrega integrada y registrar el video personal.
   Las fotos originales y el primer bosquejo de diseño siguen sin localizarse.
 - Verificar desde un clon limpio del commit final, actualizar el PDF y
   repetir la revisión de secretos. Confirmar el commit oficial de E1 antes
   de etiquetarlo.
+
+## Corrida local de aceptación
+
+La segunda corrida local levantó ocho contenedores saludables con el wrapper de Notificaciones en LF. El script de aceptación pasó con 401, 200, 201, 404, 409 y 422 y recuperó el aviso vinculado a la postulación. El script envía JSON por la entrada estándar de curl para funcionar en Git Bash.

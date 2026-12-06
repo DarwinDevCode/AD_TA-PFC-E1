@@ -104,7 +104,8 @@ def esperar(comprobar, segundos, mensaje):
 
 def verificar():
     compose('config', '--quiet')
-    compose('up', '--build', '-d', '--wait', '--wait-timeout', '240')
+    compose('up', '--build', '-d', '--wait', '--wait-timeout', '240',
+            'gateway', 'postulaciones', 'rabbitmq', 'bd-notificaciones')
     compose('ps')
     coord = token('coordinador.prueba')
     estudiante = token('estudiante.prueba')
