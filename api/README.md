@@ -14,15 +14,25 @@ El contrato `openapi.yaml` se desarrolla en el PR #62. Las cinco operaciones de 
 | GET | /api/v1/postulaciones/{postulacionId} | Titular o coordinador |
 | GET | /api/v1/notificaciones | Usuario autenticado, solo avisos propios |
 
-La identidad procede del claim sub y los roles de realm_access.roles. El emisor y la URL de token están pendientes de Darwin. Las rutas de semana 7 no deben anunciarse como implementadas.
+La identidad procede del claim sub y los roles de realm_access.roles. El acuerdo técnico del 4 de diciembre fija el emisor `http://localhost:8080/auth/realms/sgac` y el token en `http://localhost:8080/auth/realms/sgac/protocol/openid-connect/token`. El cliente `sgac-pruebas` utiliza la concesión directa únicamente en la PoC local. I-05 e I-07 son internas, sin exposición por el gateway; las credenciales de cliente corresponden al diseño de Semana 7. Las rutas de semana 7 no deben anunciarse como implementadas.
 
-Para revisar el contrato, abrir el archivo en Swagger Editor y comprobar que no haya errores. Al agregar una operación, definir operationId único, parámetros, seguridad, roles, ejemplos, respuestas y referencias a los componentes comunes. La paginación empieza en 0, con tamaño por defecto 20 y máximo 100. Los errores usan application/problem+json (RFC 9457). Comparar posteriormente los ejemplos y códigos con las respuestas reales de la PoC.
+El PR #62 contiene la versión 0.2.0 con 19 operaciones. Para validar desde la raíz de una copia que incluya dicho PR y `src/contrato/elegibilidad-v1.yaml`, ejecutar en PowerShell:
+
+```powershell
+py -m pip install openapi-spec-validator
+whoami
+hostname
+Get-Date
+py -m openapi_spec_validator api/openapi.yaml
+```
+
+Revisar también en Swagger Editor, conservando o resolviendo las referencias externas de I-05. Al agregar una operación, definir operationId único, parámetros, seguridad, roles, ejemplos, respuestas y referencias a los componentes comunes. La paginación empieza en 0, con tamaño por defecto 20 y máximo 100. Los errores usan application/problem+json (RFC 9457). Comparar posteriormente los ejemplos y códigos con las respuestas reales de la PoC.
 
 ## Evento de Postulaciones
 
 El esquema [postulacion-estado-cambiado-v1.schema.json](eventos/postulacion-estado-cambiado-v1.schema.json) describe el alta de la PoC: estadoAnterior nulo, estadoNuevo ENVIADA y validacion PENDIENTE. No define todavía transiciones posteriores.
 
-| Elemento | Valor provisional |
+| Elemento | Valor acordado |
 | --- | --- |
 | Productor | postulaciones |
 | Exchange | sgac.eventos (topic, durable) |
@@ -34,9 +44,17 @@ El esquema [postulacion-estado-cambiado-v1.schema.json](eventos/postulacion-esta
 | message_id | idEvento |
 | Entrega | Persistente, al menos una vez |
 
-El productor registra el evento en el outbox junto con la postulación. El consumidor debe persistir el aviso y el identificador del evento de forma atómica antes de confirmar el mensaje. Si el mismo idEvento vuelve a llegar, no debe crear otro aviso. Los mensajes inválidos deben rechazarse sin reencolado infinito. Los fallos transitorios requieren reintentos limitados; sus valores se acuerdan con Melanie.
+El productor registra el evento en el outbox junto con la postulación. El consumidor debe persistir el aviso y el identificador del evento de forma atómica antes de confirmar el mensaje. Si el mismo idEvento vuelve a llegar, no debe crear otro aviso. Los mensajes inválidos deben rechazarse sin reencolado infinito. Los fallos transitorios requieren reintentos limitados; comprobar la configuración efectiva del consumidor antes de afirmar su comportamiento.
 
 ### Validación reproducible
+
+En PowerShell, desde la raíz:
+
+```powershell
+py -m pip install jsonschema
+py -c "import json; from jsonschema import Draft202012Validator, FormatChecker; s=json.load(open('api/eventos/postulacion-estado-cambiado-v1.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s); v=Draft202012Validator(s, format_checker=FormatChecker()); [v.validate(e) for e in s['examples']]; print('Ejemplos válidos')"
+```
+
 
 Desde la raíz de la rama que contiene el esquema, con Python y el paquete jsonschema instalado:
 
@@ -59,7 +77,7 @@ Este comando es una instrucción para reproducir la validación, no una captura 
 
 ## Coordinación pendiente
 
-- Darwin: confirmar H0, emisor, versiones y ubicación de las operaciones internas.
-- Melanie: revisar el esquema frente al productor del PR #66 y confirmar topología y reintentos.
+- Darwin: acuerdo técnico registrado en `docs/acuerdos/acuerdo-tecnico-e2.md`; revisar las propuestas de Semana 7.
+- Melanie: comprobar conformidad del contrato con la PoC (M-12) y revisar los PR #59, #62 y #69. La topología ya está fijada en el acuerdo.
 - Notificaciones: comprobar recepción, duplicados, rechazo y consulta autenticada cuando los servicios estén disponibles.
 - No congelar el contrato ni cerrar el issue hasta completar la revisión humana.
