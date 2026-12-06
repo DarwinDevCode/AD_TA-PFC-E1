@@ -1,0 +1,54 @@
+\section{Comunicación asincrónica de E2}
+\label{sec:comunicacion-asincronica-e2}
+
+La decisión ADR-004 mantiene REST para consultas y registros inmediatos,
+y RabbitMQ para avisos posteriores. Frente a Kafka, el diseño prioriza
+colas dirigidas a consumidores, no necesita reproducción masiva de un
+log de eventos y evita introducir otra plataforma en la PoC local.
+No se trata de una comparación experimental de rendimiento.
+
+\subsection{Eventos del diseño}
+\begin{itemize}
+\item \path{postulacion.estado-cambiado}: Postulaciones publica;
+Notificaciones consume (RF-05b). Es el evento implementado en el
+alcance de E2.
+\item \path{evaluacion.citacion-registrada}: Evaluación publica;
+Notificaciones consume (RF-07).
+\item \path{evaluacion.resultados-publicados}: Evaluación publica;
+Notificaciones avisa y Seguimiento crea las ayudantías (RF-08).
+\item \path{seguimiento.informe-revisado}: Seguimiento publica;
+Notificaciones avisa al ayudante (RF-11).
+\end{itemize}
+Los tres últimos eventos pertenecen al diseño posterior, no a la
+ejecución de E2. Sus esquemas deberán acordarse antes de implementarlos.
+
+\subsection{Sobre y entrega}
+El esquema \path{api/eventos/postulacion-estado-cambiado-v1.schema.json}
+define idEvento, tipo, version, fechaHora, productor y datos. Los datos
+incluyen postulacionId, convocatoriaId, estudianteId, estadoAnterior,
+estadoNuevo y validacion. Para el alta de E2, estadoAnterior es nulo,
+estadoNuevo es ENVIADA y validacion es PENDIENTE. El identificador
+permanece estable en los reintentos; la versión identifica el contrato
+y permite distinguir cambios incompatibles.
+
+Postulaciones guarda el evento en el outbox en la misma transacción
+que el alta. Publica mensajes persistentes en \path{sgac.eventos},
+exchange topic durable, con clave \path{postulacion.estado-cambiado}.
+El identificador AMQP coincide con idEvento. Notificaciones consume
+\path{notificaciones.avisos} y registra el aviso en su base propia,
+con deduplicación por idEvento. El correo es simulado.
+
+\subsection{Fallos y comprobaciones}
+Si RabbitMQ no responde, el outbox mantiene la publicación pendiente.
+Si Notificaciones está detenido, los mensajes encolados esperan mientras
+se conserve el almacenamiento durable. La entrega al menos una vez
+permite duplicados; el consumidor evita crear dos avisos para el mismo
+evento. Los intentos de procesamiento están limitados a tres en la
+configuración actual; el rechazo se dirige a \path{sgac.eventos.dlx}
+y \path{notificaciones.avisos.dlq}.
+
+El registro de integración del equipo describe pruebas de recepción,
+deduplicación y descarte. Deben repetirse sobre la versión final y
+comprobar que la consulta autenticada devuelve solo avisos propios.
+La captura e2-05 mostrará el aviso real vinculado a la postulación.
+No se afirma una nueva ejecución de Docker ni una medición de latencia.
