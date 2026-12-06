@@ -75,6 +75,43 @@ PY
 
 Este comando es una instrucción para reproducir la validación, no una captura ni un resultado de ejecución. Para la integración, validar también el cuerpo de un mensaje real del productor y comprobar que message_id coincide con idEvento.
 
+## Reproducción en CachyOS (Bash)
+
+Desde un clon limpio de main, recuperar únicamente el contrato del PR #62:
+
+```bash
+git fetch origin
+git restore --source=origin/feat/E2-61-openapi-poc -- api/openapi.yaml
+git rev-parse origin/feat/E2-61-openapi-poc
+python -m venv ~/.venvs/sgac
+source ~/.venvs/sgac/bin/activate
+pip install openapi-spec-validator jsonschema
+whoami
+hostname
+date -Iseconds
+python -m openapi_spec_validator api/openapi.yaml
+```
+
+El 6 de diciembre, Luis mostró en su terminal CachyOS el resultado
+`api/openapi.yaml: OK` a las 15:41 (UTC-05). La captura original queda
+pendiente de incorporación por su autor; la revisión M-12 sigue pendiente.
+La validación sintáctica no demuestra conformidad de la implementación.
+
+Para repetir la aceptación de main, completar .env a partir de .env.example
+con credenciales locales, iniciar Docker y ejecutar:
+
+```bash
+sudo docker compose -f docker-compose.yml -f compose.poc.yml config --quiet
+sudo docker compose -f docker-compose.yml -f compose.poc.yml up --build -d --wait --wait-timeout 300
+sudo docker compose -f docker-compose.yml -f compose.poc.yml ps
+```
+
+Con los tokens efímeros SGAC_TOKEN_COORDINADOR y SGAC_TOKEN_ESTUDIANTE
+exportados en Bash, ejecutar `bash scripts/verificar-poc.sh`. No mostrar
+tokens ni .env en las capturas. El script comprueba la coincidencia entre
+la referencia del aviso y el identificador de la postulación. No se
+declara una nueva corrida de Docker en esta actualización documental.
+
 ## Coordinación pendiente
 
 - Darwin: acuerdo técnico registrado en `docs/acuerdos/acuerdo-tecnico-e2.md`; revisar las propuestas de Semana 7.
