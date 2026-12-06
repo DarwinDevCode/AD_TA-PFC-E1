@@ -1,0 +1,2286 @@
+{
+  "info": {
+    "_postman_id": "41723e64-f87b-4403-8448-6bac5834513a",
+    "name": "SGAC — API de Postulaciones",
+    "description": "Contrato del taller individual GA-TL-04. El servicio de Postulaciones administra convocatorias y solicitudes de ayudantía (RF-01, RF-02 y RF-05). Se conservan cuatro operaciones de la PoC E2 y se propone un listado paginado de postulaciones propias. El listado no se afirma implementado. Los ejemplos son sintéticos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "api",
+      "item": [
+        {
+          "name": "v1",
+          "item": [
+            {
+              "name": "convocatorias",
+              "item": [
+                {
+                  "name": "Consultar convocatorias",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "convocatorias"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "0",
+                          "description": "Índice de página con base cero."
+                        },
+                        {
+                          "key": "size",
+                          "value": "20",
+                          "description": "Cantidad de registros por página, entre 1 y 100."
+                        }
+                      ]
+                    },
+                    "description": "Una colección vacía responde 200, no 404."
+                  },
+                  "response": [
+                    {
+                      "name": "Consulta correcta",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n      \"asignatura\": \"Aplicaciones Distribuidas\",\n      \"requisitos\": [\n        \"Matrícula vigente\"\n      ],\n      \"cupos\": 2,\n      \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n      \"fechaFin\": \"2026-12-10T23:59:00Z\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 20,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+                    },
+                    {
+                      "name": "Solicitud inválida",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"page debe ser mayor o igual a cero y size debe estar entre 1 y 100.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Token ausente o inválido",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Unauthorized",
+                      "code": 401,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "WWW-Authenticate",
+                          "value": "Bearer"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Token ausente o inválido\",\n  \"status\": 401,\n  \"detail\": \"Token ausente o inválido\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Acceso denegado",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Forbidden",
+                      "code": 403,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Acceso denegado\",\n  \"status\": 403,\n  \"detail\": \"Acceso denegado\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Cuota excedida",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Too Many Requests",
+                      "code": 429,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Cuota excedida\",\n  \"status\": 429,\n  \"detail\": \"Cuota excedida\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Error interno inesperado",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Internal Server Error",
+                      "code": 500,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Error interno\",\n  \"status\": 500,\n  \"detail\": \"No se pudo completar la operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Servicio no disponible",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Service Unavailable",
+                      "code": 503,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Servicio no disponible\",\n  \"status\": 503,\n  \"detail\": \"Servicio no disponible\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Publicar convocatoria",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/convocatorias",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "convocatorias"
+                      ]
+                    },
+                    "description": " El coordinador debe indicar fechas válidas, cupos positivos y requisitos. La fecha final debe ser posterior a la inicial."
+                  },
+                  "response": [
+                    {
+                      "name": "Recurso creado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Created",
+                      "code": 201,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "Location",
+                          "value": "/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}"
+                    },
+                    {
+                      "name": "Solicitud inválida",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"La fecha final debe ser posterior a la inicial.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Token ausente o inválido",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Unauthorized",
+                      "code": 401,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "WWW-Authenticate",
+                          "value": "Bearer"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Token ausente o inválido\",\n  \"status\": 401,\n  \"detail\": \"Token ausente o inválido\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Acceso denegado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Forbidden",
+                      "code": 403,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Acceso denegado\",\n  \"status\": 403,\n  \"detail\": \"Acceso denegado\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Cuota excedida",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Too Many Requests",
+                      "code": 429,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Cuota excedida\",\n  \"status\": 429,\n  \"detail\": \"Cuota excedida\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Error interno inesperado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Internal Server Error",
+                      "code": 500,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Error interno\",\n  \"status\": 500,\n  \"detail\": \"No se pudo completar la operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    },
+                    {
+                      "name": "Servicio no disponible",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula vigente\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-03T08:00:00Z\",\n  \"fechaFin\": \"2026-12-10T23:59:00Z\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/convocatorias",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "convocatorias"
+                          ]
+                        }
+                      },
+                      "status": "Service Unavailable",
+                      "code": 503,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Servicio no disponible\",\n  \"status\": 503,\n  \"detail\": \"Servicio no disponible\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "postulaciones",
+              "item": [
+                {
+                  "name": "{postulacionId}",
+                  "item": [
+                    {
+                      "name": "Consultar estado de postulación",
+                      "request": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones",
+                            ":postulacionId"
+                          ],
+                          "variable": [
+                            {
+                              "key": "postulacionId",
+                              "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                            }
+                          ]
+                        },
+                        "description": "Solo el titular (sub) o el coordinador. "
+                      },
+                      "response": [
+                        {
+                          "name": "Consulta correcta",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ],\n  \"estudianteId\": \"estudiante-prueba\",\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"PENDIENTE\",\n  \"fechaRegistro\": \"2026-12-03T15:04:05Z\"\n}"
+                        },
+                        {
+                          "name": "Solicitud inválida",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Bad Request",
+                          "code": 400,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"El identificador debe tener formato UUID.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Token ausente o inválido",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Unauthorized",
+                          "code": 401,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            },
+                            {
+                              "disabled": false,
+                              "description": {
+                                "content": "",
+                                "type": "text/plain"
+                              },
+                              "key": "WWW-Authenticate",
+                              "value": "Bearer"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Token ausente o inválido\",\n  \"status\": 401,\n  \"detail\": \"Token ausente o inválido\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Acceso denegado",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Forbidden",
+                          "code": 403,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Acceso denegado\",\n  \"status\": 403,\n  \"detail\": \"Acceso denegado\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Recurso no encontrado",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Not Found",
+                          "code": 404,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Recurso no encontrado\",\n  \"status\": 404,\n  \"detail\": \"La postulación indicada no existe.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Cuota excedida",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Too Many Requests",
+                          "code": 429,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Cuota excedida\",\n  \"status\": 429,\n  \"detail\": \"Cuota excedida\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Error interno inesperado",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Internal Server Error",
+                          "code": 500,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Error interno\",\n  \"status\": 500,\n  \"detail\": \"No se pudo completar la operación.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        },
+                        {
+                          "name": "Servicio no disponible",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [
+                              {
+                                "key": "Accept",
+                                "value": "application/problem+json"
+                              },
+                              {
+                                "description": "Added as a part of security scheme: bearer",
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "url": {
+                              "raw": "{{baseUrl}}/api/v1/postulaciones/:postulacionId",
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "path": [
+                                "api",
+                                "v1",
+                                "postulaciones",
+                                ":postulacionId"
+                              ],
+                              "variable": [
+                                {
+                                  "key": "postulacionId",
+                                  "value": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Service Unavailable",
+                          "code": 503,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "application/problem+json"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Servicio no disponible\",\n  \"status\": 503,\n  \"detail\": \"Servicio no disponible\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Enviar postulación",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "headerFamily": "json",
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/postulaciones",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "postulaciones"
+                      ]
+                    },
+                    "description": "El estudiante se obtiene del sub del JWT. En la PoC la validación queda PENDIENTE. "
+                  },
+                  "response": [
+                    {
+                      "name": "Recurso creado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Created",
+                      "code": 201,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "Location",
+                          "value": "/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ],\n  \"estudianteId\": \"estudiante-prueba\",\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"PENDIENTE\",\n  \"fechaRegistro\": \"2026-12-03T15:04:05Z\"\n}"
+                    },
+                    {
+                      "name": "Solicitud inválida",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"Debe indicar convocatoriaId y al menos un documento.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Token ausente o inválido",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Unauthorized",
+                      "code": 401,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "WWW-Authenticate",
+                          "value": "Bearer"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Token ausente o inválido\",\n  \"status\": 401,\n  \"detail\": \"Token ausente o inválido\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Acceso denegado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Forbidden",
+                      "code": 403,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Acceso denegado\",\n  \"status\": 403,\n  \"detail\": \"Acceso denegado\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Recurso no encontrado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Recurso no encontrado\",\n  \"status\": 404,\n  \"detail\": \"La convocatoria indicada no existe.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Postulación duplicada",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Conflict",
+                      "code": 409,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Postulación duplicada\",\n  \"status\": 409,\n  \"detail\": \"Postulación duplicada\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Plazo cerrado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+                      "code": 422,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Plazo cerrado\",\n  \"status\": 422,\n  \"detail\": \"Plazo cerrado\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Cuota excedida",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Too Many Requests",
+                      "code": 429,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Cuota excedida\",\n  \"status\": 429,\n  \"detail\": \"Cuota excedida\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Error interno inesperado",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Internal Server Error",
+                      "code": 500,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Error interno\",\n  \"status\": 500,\n  \"detail\": \"No se pudo completar la operación.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Servicio no disponible",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud.pdf\"\n    }\n  ]\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ]
+                        }
+                      },
+                      "status": "Service Unavailable",
+                      "code": 503,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Servicio no disponible\",\n  \"status\": 503,\n  \"detail\": \"Servicio no disponible\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Listar postulaciones propias",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "v1",
+                        "postulaciones"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "0",
+                          "description": "Índice de página con base cero."
+                        },
+                        {
+                          "key": "size",
+                          "value": "20",
+                          "description": "Cantidad de registros por página, entre 1 y 100."
+                        }
+                      ]
+                    },
+                    "description": "El estudiante consulta exclusivamente las postulaciones vinculadas al sub de su JWT. Orden descendente por fecha de registro, con id como desempate. Una página sin resultados devuelve contenido vacío y código 200. Una colección vacía responde 200, no 404."
+                  },
+                  "response": [
+                    {
+                      "name": "Página de postulaciones propias",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n      \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n      \"documentos\": [\n        {\n          \"nombre\": \"Solicitud de ayudantía\",\n          \"referencia\": \"solicitud.pdf\"\n        }\n      ],\n      \"estudianteId\": \"estudiante-prueba\",\n      \"estado\": \"ENVIADA\",\n      \"validacion\": \"PENDIENTE\",\n      \"fechaRegistro\": \"2026-12-03T15:04:05Z\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 20,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+                    },
+                    {
+                      "name": "Solicitud inválida",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"page debe ser mayor o igual a cero y size debe estar entre 1 y 100.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Token ausente o inválido",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Unauthorized",
+                      "code": 401,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        },
+                        {
+                          "disabled": false,
+                          "description": {
+                            "content": "",
+                            "type": "text/plain"
+                          },
+                          "key": "WWW-Authenticate",
+                          "value": "Bearer"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Token ausente o inválido\",\n  \"status\": 401,\n  \"detail\": \"Token ausente o inválido\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Acceso denegado",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Forbidden",
+                      "code": 403,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Acceso denegado\",\n  \"status\": 403,\n  \"detail\": \"Acceso denegado\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Cuota excedida",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Too Many Requests",
+                      "code": 429,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Cuota excedida\",\n  \"status\": 429,\n  \"detail\": \"Cuota excedida\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Error interno inesperado",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Internal Server Error",
+                      "code": 500,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Error interno\",\n  \"status\": 500,\n  \"detail\": \"No se pudo completar la operación.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    },
+                    {
+                      "name": "Servicio no disponible",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                          {
+                            "key": "Accept",
+                            "value": "application/problem+json"
+                          },
+                          {
+                            "description": "Added as a part of security scheme: bearer",
+                            "key": "Authorization",
+                            "value": "Bearer <token>"
+                          }
+                        ],
+                        "url": {
+                          "raw": "{{baseUrl}}/api/v1/postulaciones?page=0&size=20",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "api",
+                            "v1",
+                            "postulaciones"
+                          ],
+                          "query": [
+                            {
+                              "description": "Índice de página con base cero.",
+                              "key": "page",
+                              "value": "0"
+                            },
+                            {
+                              "description": "Cantidad de registros por página, entre 1 y 100.",
+                              "key": "size",
+                              "value": "20"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "Service Unavailable",
+                      "code": 503,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "Content-Type",
+                          "value": "application/problem+json"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Servicio no disponible\",\n  \"status\": 503,\n  \"detail\": \"Servicio no disponible\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
