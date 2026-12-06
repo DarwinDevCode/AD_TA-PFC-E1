@@ -112,9 +112,26 @@ tokens ni .env en las capturas. El script comprueba la coincidencia entre
 la referencia del aviso y el identificador de la postulación. No se
 declara una nueva corrida de Docker en esta actualización documental.
 
+## Resultado observado de la PoC (6 de diciembre de 2026)
+
+En la sesión de CachyOS de Luis se observaron ocho contenedores saludables,
+autenticación de coordinador y estudiante, y finalización satisfactoria de
+`scripts/verificar-poc.sh` con los códigos 401, 200, 201, 404, 409 y 422.
+La consulta posterior al gateway devolvió un aviso de tipo
+`postulacion.estado-cambiado`, título «Postulación recibida» y estado
+`ENVIADO_SIMULADO`, con referencia a la postulación comprobada.
+
+Capturas originales pendientes de incorporación por Luis: contenedores,
+resultado limpio del script y consulta de notificaciones (e2-05).
+No publicar capturas que expongan credenciales o tokens. Estos resultados
+corresponden a la sesión observada, no a una ejecución independiente de
+este asistente ni a una validación de todas las operaciones de Semana 7.
+La prueba de recepción tampoco sustituye una prueba específica de
+duplicados, DLQ o aislamiento entre usuarios.
+
 ## Coordinación pendiente
 
 - Darwin: acuerdo técnico registrado en `docs/acuerdos/acuerdo-tecnico-e2.md`; revisar las propuestas de Semana 7.
 - Melanie: comprobar conformidad del contrato con la PoC (M-12) y revisar los PR #59, #62 y #69. La topología ya está fijada en el acuerdo.
-- Notificaciones: comprobar recepción, duplicados, rechazo y consulta autenticada cuando los servicios estén disponibles.
+- Notificaciones: recepción y consulta autenticada observadas; comprobar por separado duplicados, rechazo y aislamiento en la versión final.
 - No congelar el contrato ni cerrar el issue hasta completar la revisión humana.
