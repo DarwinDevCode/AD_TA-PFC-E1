@@ -42,26 +42,25 @@ La distribución no se justifica por la ubicación de los usuarios, que pertenec
 
 La distribución tiene costos: comunicación por red, contratos entre servicios, datos repartidos y más trabajo de monitoreo y pruebas, que es la principal dificultad que reportan los equipos que operan microservicios~\cite{waseem2021design}. Para acotarlos, el SGAC usa pocos servicios definidos por capacidad de negocio, con los principios de modularidad y bajo acoplamiento que recogen Velepucha y Flores~\cite{velepucha2023survey}, y no un servicio por entidad (ADR-001). La interacción crítica entre postulaciones y elegibilidad tiene un contrato con tiempos de espera y respuestas de error definidos (ADR-002), y los riesgos asociados a la distribución se tratan en el análisis de riesgos.
 
-\subsection{Costo de distribuir y cómo medirlo}
+\subsection{Costos de la distribución y criterios de medición}
 
 Una aplicación modular con una sola base simplificaría las transacciones
 entre módulos, reduciría el número de procesos que operar y evitaría
 saltos de red internos. El costo sería desplegar y dimensionar todos los
-módulos juntos durante el pico de postulaciones. En E2 aceptamos los saltos,
-el aislamiento de bases y los fallos parciales porque la recepción debe
-continuar cuando falla el broker o el módulo de avisos.
+módulos juntos durante el pico de postulaciones. En E2, el costo de las comunicaciones por red y la operación de bases aisladas se asume para que la recepción de postulaciones continúe ante un fallo del intermediario de mensajes o del servicio de avisos.
 
 \begin{itemize}
-  \item \textbf{Red y tiempos de espera.} Medir por separado el percentil 95
-  de la consulta por Gateway y la consulta directa en el entorno local,
-  usando la misma carga y el mismo conjunto de datos. Registrar los errores
-  y el tiempo añadido. La meta de RNF-01 se evalúa sobre el recorrido
-  completo del usuario, con el perfil de carga de E4.
-  \item \textbf{Operación y datos.} Levantar desde un clon limpio y registrar
-  qué servicios arrancan, qué bases pueden alcanzar y cuáles se reinician
-  al cambiar un único servicio. Esto comprueba parte de RNF-11.
-  \item \textbf{Fallos parciales y eventos.} Detener RabbitMQ, registrar una
-  postulación y medir el tiempo entre la recuperación del broker y la
-  confirmación del evento. Contar postulaciones y avisos por identificador.
-  La entrega al consumidor y su deduplicación requieren Notificaciones.
+  \item \textbf{Red y tiempos de espera.} La medición compara el percentil 95
+  de la consulta por Gateway con el de la consulta directa, bajo la misma
+  carga y con los mismos datos. Se registran los errores y la latencia
+  añadida. RNF-01 se evalúa sobre el recorrido completo del usuario con el
+  perfil de carga de E4.
+  \item \textbf{Operación y datos.} El arranque desde un clon limpio permite
+  comprobar la disponibilidad de los servicios y el aislamiento de las
+  bases. El registro de reinicios al cambiar un único servicio aporta
+  evidencia para RNF-11.
+  \item \textbf{Fallos parciales y eventos.} El ensayo con RabbitMQ detenido
+  mide el tiempo entre la recuperación del intermediario y la confirmación
+  del evento de una postulación. El recuento por identificador permite
+  comprobar la entrega y la deduplicación en Notificaciones.
 \end{itemize}

@@ -5,6 +5,4 @@ evento del outbox en la misma transacción. El publicador envía mensajes
 persistentes al intercambio \path{sgac.eventos} y conserva el mismo
 identificador en cada reintento. El esquema del evento se encuentra en
 \path{api/eventos/postulacion-estado-cambiado-v1.schema.json}.
-RabbitMQ puede confirmar la publicación antes de que el consumidor
-registre el aviso. La idempotencia y la cola de descartes se comprobarán
-cuando se integre Notificaciones.
+RabbitMQ puede confirmar la publicación antes de que el consumidor registre el aviso. Las pruebas de integración registradas en \path{gateway/README.md} comprobaron la idempotencia del consumidor y el envío a la cola de descartes tras agotar los reintentos.

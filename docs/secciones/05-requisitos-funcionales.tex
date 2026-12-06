@@ -8,33 +8,33 @@ Los doce requisitos funcionales se expresan como historias de usuario con criter
 
 \subsection{Convocatoria y postulación}
 
-\paragraph{RF-01. Publicar convocatoria.} Como coordinador de carrera, quiero publicar una convocatoria con asignatura, requisitos, cupos y fechas, para que los estudiantes conozcan las condiciones y plazos de postulación.
+\paragraph{RF-01. Publicar convocatoria.} El coordinador de carrera necesita publicar convocatorias con asignatura, requisitos, cupos y fechas para que los estudiantes conozcan las condiciones y plazos de postulación.
 \begin{itemize}
   \rfcriterio{una convocatoria sin asignatura, cupos o fechas}{el coordinador intenta publicarla}{el sistema rechaza la publicación e indica los campos faltantes}
   \rfcriterio{una convocatoria completa}{el coordinador la publica}{queda visible para los estudiantes con sus requisitos y plazos}
 \end{itemize}
 
-\paragraph{RF-02. Enviar postulación.} Como estudiante, quiero enviar mi solicitud con los documentos requeridos, para participar en el concurso de una convocatoria.
+\paragraph{RF-02. Enviar postulación.} El estudiante necesita enviar su solicitud con los documentos requeridos para participar en el concurso de una convocatoria.
 \begin{itemize}
   \rfcriterio{una convocatoria abierta y los documentos requeridos}{el estudiante envía la solicitud}{el sistema la guarda, confirma la recepción y muestra el estado «Enviada»}
   \rfcriterio{una postulación ya registrada para la misma convocatoria}{el estudiante la envía otra vez}{el sistema rechaza el duplicado y conserva la postulación original}
   \rfcriterio{una convocatoria cuyo plazo terminó}{el estudiante intenta postular}{el sistema rechaza el envío e informa el cierre del plazo}
 \end{itemize}
 
-\paragraph{RF-03. Verificar requisitos académicos.} Como coordinador de carrera, quiero que el sistema verifique la matrícula, la nota de la asignatura y el promedio del postulante consultando el SGA en modo de solo lectura, para revisar los requisitos académicos sin certificados impresos.
+\paragraph{RF-03. Verificar requisitos académicos.} El coordinador de carrera necesita verificar la matrícula, la nota de la asignatura y el promedio del postulante mediante una consulta de solo lectura al SGA para revisar los requisitos académicos sin certificados impresos.
 \begin{itemize}
   \rfcriterio{una postulación enviada y el SGA disponible}{se consulta la elegibilidad}{cada requisito se registra como «Cumple», «No cumple» o «Dato faltante», con la fecha de consulta}
   \rfcriterio{un estudiante sin registro en el SGA}{se consulta la elegibilidad}{la validación queda como «Sin registro académico» y no se reintenta}
   \rfcriterio{el SGA sin respuesta}{se consulta la elegibilidad}{la postulación permanece «Enviada» con validación en «Validación pendiente» y se revalida al recuperarse el SGA, sin crear otra postulación}
 \end{itemize}
 
-\paragraph{RF-04. Revisar documentos.} Como coordinador de carrera, quiero revisar los anexos y registrar observaciones, para solicitar correcciones al postulante.
+\paragraph{RF-04. Revisar documentos.} El coordinador de carrera necesita revisar los anexos y registrar observaciones para solicitar correcciones al postulante.
 \begin{itemize}
   \rfcriterio{una postulación con anexos}{el coordinador revisa cada documento}{puede marcarlo «Aprobado» u «Observado» y el sistema guarda el revisor y la fecha}
   \rfcriterio{un documento observado}{el estudiante consulta su postulación}{ve la observación y el documento que debe corregir}
 \end{itemize}
 
-\paragraph{RF-05. Consultar estado y recibir avisos.} Como estudiante, quiero consultar el estado de mi postulación y recibir avisos de sus cambios, para seguir el trámite sin acudir a la coordinación.
+\paragraph{RF-05. Consultar estado y recibir avisos.} El estudiante necesita consultar el estado de su postulación y recibir avisos de cambios para seguir el trámite sin acudir a la coordinación.
 \begin{itemize}
   \rfcriterio{una postulación registrada}{el estudiante consulta su estado}{el sistema muestra el último estado registrado y sus observaciones}
   \rfcriterio{un cambio de estado de la postulación}{el cambio queda registrado}{se emite un aviso al correo institucional del estudiante sin bloquear la operación que lo originó}
@@ -42,19 +42,19 @@ Los doce requisitos funcionales se expresan como historias de usuario con criter
 
 \subsection{Evaluación}
 
-\paragraph{RF-06. Calificar méritos.} Como miembro de la comisión de selección, quiero calificar los méritos de cada postulante por rubro, para aplicar la misma rúbrica a todos.
+\paragraph{RF-06. Calificar méritos.} La comisión de selección necesita calificar los méritos de cada postulante por rubro para aplicar la misma rúbrica a todos.
 \begin{itemize}
   \rfcriterio{un puntaje negativo o mayor que el máximo del rubro}{el evaluador lo registra}{el sistema lo rechaza e indica el límite}
   \rfcriterio{un puntaje válido}{el evaluador lo registra}{el sistema guarda el puntaje, el evaluador y la fecha}
 \end{itemize}
 
-\paragraph{RF-07. Registrar la oposición.} Como miembro de la comisión de selección, quiero sortear el tema y registrar el puntaje de la prueba de oposición, para dejar constancia del concurso.
+\paragraph{RF-07. Registrar la oposición.} La comisión de selección necesita sortear el tema y registrar el puntaje de la prueba de oposición para dejar constancia del concurso.
 \begin{itemize}
   \rfcriterio{los temas del sílabo de la asignatura}{la comisión realiza el sorteo}{el sistema asigna un tema, registra la citación y la notifica al postulante}
   \rfcriterio{la prueba de oposición realizada}{la comisión registra el puntaje}{el sistema valida el máximo de la rúbrica y guarda el evaluador y la fecha}
 \end{itemize}
 
-\paragraph{RF-08. Consolidar y publicar resultados.} Como coordinador de carrera, quiero consolidar las calificaciones y publicar los resultados, para establecer un orden de mérito trazable.
+\paragraph{RF-08. Consolidar y publicar resultados.} El coordinador de carrera necesita consolidar las calificaciones y publicar los resultados para establecer un orden de mérito trazable.
 \begin{itemize}
   \rfcriterio{todas las postulaciones validadas y calificadas}{el coordinador consolida}{el sistema suma méritos y oposición, aplica el criterio de desempate y respeta los cupos publicados}
   \rfcriterio{postulaciones validadas que no están disponibles}{el coordinador intenta consolidar}{el sistema no publica un orden de mérito con datos incompletos}
@@ -63,25 +63,25 @@ Los doce requisitos funcionales se expresan como historias de usuario con criter
 
 \subsection{Seguimiento y cierre}
 
-\paragraph{RF-09. Registrar sesiones.} Como ayudante, quiero registrar sesiones, tareas, asistencia y evidencias, para respaldar las actividades de mi ayudantía.
+\paragraph{RF-09. Registrar sesiones.} El ayudante necesita registrar sesiones, tareas, asistencia y evidencias para respaldar las actividades de su ayudantía.
 \begin{itemize}
   \rfcriterio{una sesión sin fecha o sin tema}{el ayudante intenta guardarla}{el sistema la rechaza}
   \rfcriterio{una sesión completa}{el ayudante la guarda}{queda vinculada a su ayudantía y disponible para la revisión del docente}
 \end{itemize}
 
-\paragraph{RF-10. Validar la planificación semanal.} Como ayudante, quiero que el sistema valide mi planificación semanal, para no superar la carga horaria permitida.
+\paragraph{RF-10. Validar la planificación semanal.} El ayudante necesita que el sistema valide su planificación semanal para respetar el límite de carga horaria.
 \begin{itemize}
   \rfcriterio{una planificación que supera 20 horas semanales o con actividades solapadas}{el ayudante la guarda}{el sistema la rechaza e informa la causa}
   \rfcriterio{una ayudantía aún no registrada en seguimiento}{el ayudante intenta planificar}{el sistema no acepta la planificación hasta que la ayudantía exista}
 \end{itemize}
 
-\paragraph{RF-11. Revisar el informe mensual.} Como docente, quiero aprobar u observar el informe mensual del ayudante, para dejar constancia de la revisión.
+\paragraph{RF-11. Revisar el informe mensual.} El docente necesita aprobar u observar el informe mensual del ayudante para dejar constancia de la revisión.
 \begin{itemize}
   \rfcriterio{un informe mensual enviado}{el docente lo abre}{el sistema muestra las sesiones y evidencias del periodo}
   \rfcriterio{la revisión del docente}{registra la aprobación o la observación}{el sistema la guarda y avisa al ayudante}
 \end{itemize}
 
-\paragraph{RF-12. Obtener el certificado.} Como ayudante, quiero obtener el certificado una vez aprobadas mis actividades, para acreditar mi labor.
+\paragraph{RF-12. Obtener el certificado.} El ayudante necesita obtener el certificado una vez aprobadas sus actividades para acreditar su labor.
 \begin{itemize}
   \rfcriterio{el informe final sin aprobar o sin la autorización del decano}{el ayudante solicita el certificado}{el sistema no lo emite e indica la aprobación faltante}
   \rfcriterio{el informe final aprobado y la autorización del decano}{el ayudante solicita el certificado}{el sistema lo emite con asignatura, periodo y horas, y registra quién lo autorizó}

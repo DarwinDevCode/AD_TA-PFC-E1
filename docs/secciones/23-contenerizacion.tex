@@ -28,9 +28,7 @@ con \texttt{pg\_isready}; RabbitMQ comprueba sus puertos de escucha con
 El ADR-005 propone separar compilación y ejecución en los Dockerfile Java.
 La primera etapa compila con Java 21 y Maven Wrapper; la segunda arranca el
 JAR con un usuario sin privilegios. Keycloak, Postulaciones y Notificaciones esperan a
-que su base esté saludable. Gateway espera a Keycloak. Gateway y
-Postulaciones y Notificaciones exponen su salud por Actuator; Keycloak la comprueba en
-su puerto de gestión. Notificaciones espera también a RabbitMQ.
+que su base esté saludable. Gateway espera a Keycloak y Notificaciones espera también a RabbitMQ. Gateway, Postulaciones y Notificaciones exponen su estado de salud mediante Actuator. Keycloak lo expone en su puerto de gestión.
 
 Darwin registró una prueba integrada con ocho contenedores saludables. Desde Postulaciones
 se resolvió su propia base y las de Identidad y Notificaciones quedaron

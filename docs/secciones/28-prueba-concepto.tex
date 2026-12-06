@@ -1,37 +1,30 @@
 \section{Prueba de concepto de E2}
 \label{sec:poc-e2}
 
-La secuencia de aceptación prevista parte de un clon limpio. Después de
-completar la configuración local, se levantan los contenedores con Compose
-y se comprueba su salud. Un coordinador crea una convocatoria de prueba y
-un estudiante registra una postulación. Se consulta el mismo registro y
-se verifica que el aviso corresponda a su identificador. Este flujo
-requiere el Gateway, Keycloak, Postulaciones, Notificaciones, RabbitMQ y
-las tres bases PostgreSQL.
+La prueba de aceptación se ejecutó desde un clon limpio con ocho
+contenedores en Compose: Gateway, Keycloak, Postulaciones, Notificaciones,
+RabbitMQ y tres bases PostgreSQL. Se creó una convocatoria, se registró una
+postulación y se consultó el aviso asociado.
 
-Las verificaciones locales cubrieron el Compose de infraestructura y las
-cuatro operaciones de Postulaciones con PostgreSQL. Se comprobó que un
-registro duplicado se rechaza y que los usuarios sin permiso no pueden
-consultar registros ajenos. En una prueba con RabbitMQ detenido, el alta
-respondió 201 y el evento pendiente se entregó a una cola de prueba al
-recuperar RabbitMQ.
+Las pruebas de Postulaciones cubrieron sus cuatro operaciones, el rechazo
+de duplicados y el control de acceso a registros ajenos. Con RabbitMQ
+detenido, el alta respondió HTTP 201. El evento pendiente se entregó a una
+cola de prueba tras recuperar el intermediario.
 
-Darwin registró el flujo completo con ocho contenedores saludables y tokens
-de Keycloak. Verificó la entrega de un solo aviso al reenviar el evento,
-la cola de descartes y la respuesta 503 del Gateway ante la caída de
-Notificaciones. La evidencia y los resultados de las corridas están en
-\path{gateway/README.md} y \path{docs/verificacion-e2.md}.
+La prueba registrada por Darwin verificó que el reenvío del evento produjo
+un solo aviso, que los mensajes rechazados llegaron a la cola de descartes
+y que Gateway respondió con HTTP 503 cuando Notificaciones se detuvo.
+Los resultados constan en \path{gateway/README.md} y
+\path{docs/verificacion-e2.md}.
 
-El 6 de diciembre de 2026, Melanie verificó la PoC desde \texttt{main}
-(\texttt{801566b}). Se registraron ocho contenedores saludables, un alta
-de postulación (HTTP 201) y la consulta del aviso (HTTP 200) en estado
-\texttt{ENVIADO\_SIMULADO}, con el mismo identificador de postulación.
-Las dos capturas se incorporaron mediante la PR~80 y respaldan el cierre
+La prueba de Melanie del 6 de diciembre de 2026
+(\texttt{main}, \texttt{801566b}) obtuvo HTTP 201 al postular y HTTP 200 al
+consultar el aviso. El estado del aviso fue \texttt{ENVIADO\_SIMULADO} y su
+referencia coincidió con la postulación. La PR~80 incorporó las capturas
 del issue~50.
 \begin{itemize}
   \item \href{https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/02b1761/evidencias/capturas/e2-01-contenedores.png}{Estado de los ocho contenedores en Compose}.
   \item \href{https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/02b1761/evidencias/capturas/e2-02-postulacion-aviso.png}{Postulación y aviso recibido por RabbitMQ}.
 \end{itemize}
 
-Elegibilidad, Evaluación y Seguimiento quedan fuera de la ejecución de
-esta PoC y se implementarán en la Semana 7.
+Elegibilidad, Evaluación y Seguimiento se planificaron para la Semana 7.
