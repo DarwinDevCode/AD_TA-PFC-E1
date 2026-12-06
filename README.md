@@ -36,6 +36,61 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 - `BITACORA.md`: registro de sesiones y decisiones reales del equipo.
 - `README.md`: orientación para la ejecución y la documentación.
 
+## Levantar la infraestructura de E2
+
+Instala Docker con Compose y ejecuta los comandos desde la raíz.
+Crea un archivo local de configuración solo si todavía no existe.
+
+PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Linux o macOS:
+
+```sh
+test -e .env || cp .env.example .env
+```
+
+Completa las etiquetas de PostgreSQL y RabbitMQ y las credenciales locales
+de las bases y del broker. La prueba de infraestructura usó PostgreSQL
+`17.7` y RabbitMQ `4.2.2-management`. Los valores de
+`.env` se guardan fuera de Git.
+
+```sh
+docker compose config --quiet
+docker compose up -d --wait bd-identidad bd-postulaciones bd-notificaciones rabbitmq
+docker compose ps
+docker compose down
+```
+
+### PoC autenticada de Postulaciones
+
+Con `gateway/`, `infra/keycloak/` y `src/postulaciones/`,
+y `src/notificaciones/` en la misma
+copia de trabajo, completa en `.env` las credenciales locales de Keycloak y
+la contraseña de los usuarios de prueba. Los componentes están en la
+[rama de arquitectura y gateway](https://github.com/DarwinDevCode/AD_TA-PFC-E1/tree/feat/E2-arquitectura-gateway-darwin)
+y la [PR de Postulaciones](https://github.com/DarwinDevCode/AD_TA-PFC-E1/pull/66).
+Si cambias el puerto del Gateway, ajusta el puerto en el emisor externo.
+Mantén la URL interna de JWKS apuntando a Keycloak dentro de Docker.
+
+```sh
+docker compose -f docker-compose.yml -f compose.poc.yml config --quiet
+docker compose -f docker-compose.yml -f compose.poc.yml up --build -d --wait --wait-timeout 240
+docker compose -f docker-compose.yml -f compose.poc.yml ps
+docker compose -f docker-compose.yml -f compose.poc.yml down
+```
+
+Compose levanta ocho contenedores: las tres bases, RabbitMQ, Gateway,
+Keycloak, Postulaciones y Notificaciones. El único puerto publicado de la prueba es el del
+Gateway en `127.0.0.1`. Usa el cliente local `sgac-pruebas` y las
+cuentas de prueba descritas en
+[la ficha de Keycloak](https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/feat/E2-arquitectura-gateway-darwin/infra/keycloak/README.md)
+para crear una convocatoria como coordinador y postular como estudiante.
+Consulta los avisos del estudiante en `GET /api/v1/notificaciones` con su token.
+
 ## Ejecución del esqueleto
 
 ### Instalación

@@ -1,0 +1,100 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://bd-identidad:5432/identidad
+      KC_DB_USERNAME: "${BD_IDENTIDAD_USUARIO:?Define BD_IDENTIDAD_USUARIO}"
+      KC_DB_PASSWORD: "${BD_IDENTIDAD_CLAVE:?Define BD_IDENTIDAD_CLAVE}"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KC_ADMIN_USUARIO:?Define KC_ADMIN_USUARIO}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KC_ADMIN_CLAVE:?Define KC_ADMIN_CLAVE}"
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: "http://localhost:${GATEWAY_PUERTO_HOST:-8080}/auth"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      PRUEBAS_CLAVE_USUARIOS: "${PRUEBAS_CLAVE_USUARIOS:?Define PRUEBAS_CLAVE_USUARIOS}"
+    volumes:
+      - ./infra/keycloak/realm-sgac.json:/opt/keycloak/data/import/realm-sgac.json:ro
+    depends_on:
+      bd-identidad:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /auth/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          read -r -t 4 -u 3 protocolo codigo resto;
+          [[ "$$codigo" == 200 ]]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+    networks: [servicios, datos-identidad]
+
+  gateway:
+    build: ./gateway
+    environment: &identidad-jwt
+      SGAC_ISSUER_EXTERNO: "${SGAC_ISSUER_EXTERNO:?Define SGAC_ISSUER_EXTERNO}"
+      SGAC_JWKS_INTERNO: "${SGAC_JWKS_INTERNO:?Define SGAC_JWKS_INTERNO}"
+    ports:
+      - "127.0.0.1:${GATEWAY_PUERTO_HOST:-8080}:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+    networks: [servicios]
+
+  postulaciones:
+    build: ./src/postulaciones
+    environment:
+      <<: *identidad-jwt
+      BD_POSTULACIONES_URL: jdbc:postgresql://bd-postulaciones:5432/postulaciones
+      BD_POSTULACIONES_USUARIO: "${BD_POSTULACIONES_USUARIO:?Define BD_POSTULACIONES_USUARIO}"
+      BD_POSTULACIONES_CLAVE: "${BD_POSTULACIONES_CLAVE:?Define BD_POSTULACIONES_CLAVE}"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USUARIO: "${RABBITMQ_USUARIO:?Define RABBITMQ_USUARIO}"
+      RABBITMQ_CLAVE: "${RABBITMQ_CLAVE:?Define RABBITMQ_CLAVE}"
+    depends_on:
+      bd-postulaciones:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    networks: [servicios, datos-postulaciones]
+
+  notificaciones:
+    build: ./src/notificaciones
+    environment:
+      <<: *identidad-jwt
+      BD_NOTIFICACIONES_URL: jdbc:postgresql://bd-notificaciones:5432/notificaciones
+      BD_NOTIFICACIONES_USUARIO: "${BD_NOTIFICACIONES_USUARIO:?Define BD_NOTIFICACIONES_USUARIO}"
+      BD_NOTIFICACIONES_CLAVE: "${BD_NOTIFICACIONES_CLAVE:?Define BD_NOTIFICACIONES_CLAVE}"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USUARIO: "${RABBITMQ_USUARIO:?Define RABBITMQ_USUARIO}"
+      RABBITMQ_CLAVE: "${RABBITMQ_CLAVE:?Define RABBITMQ_CLAVE}"
+    depends_on:
+      bd-notificaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8085/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    networks: [servicios, datos-notificaciones]
