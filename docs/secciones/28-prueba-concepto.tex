@@ -21,5 +21,17 @@ de Keycloak. Verificó la entrega de un solo aviso al reenviar el evento,
 la cola de descartes y la respuesta 503 del Gateway ante la caída de
 Notificaciones. La evidencia y los resultados de las corridas están en
 \path{gateway/README.md} y \path{docs/verificacion-e2.md}.
+
+El 6 de diciembre de 2026, Melanie verificó la PoC desde \texttt{main}
+(\texttt{801566b}). Se registraron ocho contenedores saludables, un alta
+de postulación (HTTP 201) y la consulta del aviso (HTTP 200) en estado
+\texttt{ENVIADO\_SIMULADO}, con el mismo identificador de postulación.
+Las dos capturas se incorporaron mediante la PR~80 y respaldan el cierre
+del issue~50.
+\begin{itemize}
+  \item \href{https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/02b1761/evidencias/capturas/e2-01-contenedores.png}{Estado de los ocho contenedores en Compose}.
+  \item \href{https://github.com/DarwinDevCode/AD_TA-PFC-E1/blob/02b1761/evidencias/capturas/e2-02-postulacion-aviso.png}{Postulación y aviso recibido por RabbitMQ}.
+\end{itemize}
+
 Elegibilidad, Evaluación y Seguimiento quedan fuera de la ejecución de
 esta PoC y se implementarán en la Semana 7.

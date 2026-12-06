@@ -86,8 +86,7 @@ avisos, deduplicación, cola de descartes y respuesta 503 están en
 ## Cierre pendiente
 
 - Cotejar la PoC con los contratos definitivos.
-- Tomar capturas de la entrega integrada y registrar el video personal.
-  Darwin incorporó su bosquejo H0 en evidencias/sesiones-diseno/.
+- Registrar el video personal. Darwin incorporó su bosquejo H0 en evidencias/sesiones-diseno/.
 - Compilar y revisar el historial de secretos del commit final de entrega. Confirmar el commit oficial de E1 antes
   de etiquetarlo.
 
@@ -106,6 +105,16 @@ con LF y las cuatro pruebas unitarias pasaron en Linux.
   el aviso correspondiente al identificador de la postulación.
 - Al recrear RabbitMQ con Notificaciones detenido y conservar su volumen,
   siguieron presentes las colas duraderas de avisos y descartes.
+
+### Capturas de la PoC
+
+La [PR #80](https://github.com/DarwinDevCode/AD_TA-PFC-E1/pull/80) incorporó
+las dos capturas del [issue #50](https://github.com/DarwinDevCode/AD_TA-PFC-E1/issues/50),
+cerrado como completado.
+
+- [Estado de Compose](../evidencias/capturas/e2-01-contenedores.png): ocho servicios saludables.
+- [Postulación y aviso](../evidencias/capturas/e2-02-postulacion-aviso.png): alta HTTP 201
+  y consulta HTTP 200 con el aviso ENVIADO_SIMULADO y la misma referencia.
 
 ## Repetir la aceptación
 
