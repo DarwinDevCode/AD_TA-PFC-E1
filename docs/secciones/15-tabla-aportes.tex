@@ -42,3 +42,40 @@ QUINTERO RICO LUIS DAVID (Responsable de Documentación)
  & Contexto, objetivos, historias de usuario y plan del proyecto. & \cm{7edaaa4}, \cm{13ccad0}; \pr{11}, \iss{6}.\\
 \end{longtable}
 \endgroup
+
+% Aportes de TA-PFC-E2. Filas construidas con git log --author sobre todas las ramas
+% y con los issues y PR de E2 (5-dic-2026). Cada integrante verifica su fila.
+% No se incluyen los commits del taller GA-TL-04, que no forman parte de E2.
+La Tabla~\ref{tab:aportes-e2} resume los aportes de TA-PFC-E2 con el mismo criterio: cada fila enlaza los commits, issues y pull requests que la respaldan.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.36\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}@{}}
+\caption{Aportes por integrante en TA-PFC-E2}\label{tab:aportes-e2}\\
+\toprule
+\textbf{Integrante} & \textbf{Aporte} & \textbf{Evidencia}\\
+\midrule\endfirsthead
+\toprule\textbf{Integrante} & \textbf{Aporte} & \textbf{Evidencia}\\\midrule\endhead
+\bottomrule\endfoot
+SÁNCHEZ VERA DARWIN JOEL (Arquitecto)
+ & Acuerdo técnico común y respuesta a las observaciones de FORM-TL-02. & \cm{dc33567}; \iss{70}, \pr{79}.\\
+ & Realm \texttt{sgac} de Keycloak con roles y usuarios de prueba. & \cm{6a7361e}; \iss{76}, \pr{79}.\\
+ & API Gateway con validación del JWT, cuota de solicitudes, disyuntor y pruebas. & \cm{2ee72f6}, \cm{b67f128}; \iss{74}, \iss{75}, \pr{79}.\\
+ & ADR-003, ADR-006 y ADR-007 e índice de ADR. & \cm{a5e17fb}; \iss{72}, \iss{73}, \pr{79}.\\
+ & Diagrama C4 de nivel 3. & \cm{567ed0b}; \iss{71}, \pr{79}.\\
+ & Secciones 11, 17, 18, 19, 22 y 26 y referencias de arquitectura. & \cm{e59926b}, \cm{7c72c17}; \iss{77}, \iss{78}, \pr{79}.\\
+ & Verificación de la PoC con los ocho contenedores y capturas del gateway sin token (401) y con Postulaciones detenido (503). & \cm{b961d3d}, \cm{99f06ce}, \cm{3d664c0}; \pr{79}.\\
+ & Revisión de las pull requests de Compose, verificación y Postulaciones. & \pr{64}, \pr{65}, \pr{66}.\\
+\addlinespace
+MUÑOZ VERA MELANIE MICHELLE (Líder de Desarrollo y Responsable de Calidad)
+ & Reglas de contribución, Compose con bases aisladas y RabbitMQ, borrador de ADR-005 y sección 23. & \cm{ee9afe0}, \cm{feeb850}, \cm{58d1511}, \cm{810a65d}; \iss{60}, \pr{64}.\\
+ & Servicio Postulaciones: API, outbox, imagen Docker y pruebas con JWT firmados. & \cm{46755cb}, \cm{b4c28ce}, \cm{da81e6e}; \iss{63}, \pr{66}.\\
+ & Script de verificación de la PoC por el gateway y registro del arranque parcial. & \cm{9e735f8}, \cm{8371fba}; \iss{49}, \pr{65}.\\
+ & Secciones 24, 25, 27 y 28, matriz de trazabilidad y referencias de calidad. & \cm{9392352}; \iss{49}, \pr{65}.\\
+ & Integración del borrador acumulativo de E2 y prueba de recuperación del outbox. & \cm{1a1ce43}.\\
+\addlinespace
+QUINTERO RICO LUIS DAVID (Responsable de Documentación)
+ & Contrato OpenAPI provisional de las operaciones de la PoC. & \cm{351d999}; \iss{61}, \pr{62}.\\
+ & Esquema del evento \texttt{postulacion.estado-cambiado} y guía de validación del contrato. & \cm{2ff969a}, \cm{608360c}; \iss{58}, \pr{59}.\\
+ & Borrador del servicio Notificaciones: consumidor de eventos y consulta de avisos. & \cm{86cd11b}; \iss{48}, \pr{69}.\\
+\end{longtable}
+\endgroup

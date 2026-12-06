@@ -52,7 +52,7 @@ mostró siete lecturas y cero escrituras.
 ## Evidencia documental
 
 - Se verificaron formalmente el OpenAPI 3.0.3 y el esquema del evento.
-  La versión congelada y la conformidad de Notificaciones siguen pendientes.
+  La versión congelada y la conformidad contra los contratos definitivos siguen pendientes.
 - Se actualizaron los costos de la distribución, los escenarios CAP/PACELC,
   los objetivos y las fuentes de sus indicadores. RF-05a corresponde a
   Postulaciones y RF-05b a Notificaciones.
@@ -81,20 +81,36 @@ Con CRLF, la construcción Linux falló antes de arrancar la aplicación.
 
 Los resultados del ensayo de Darwin con ocho contenedores, entrega de
 avisos, deduplicación, cola de descartes y respuesta 503 están en
-[gateway/README.md](../gateway/README.md). Las secciones 19 y 22 ya
-incorporan esos resultados. El informe acumulativo se regeneró en
-55 páginas, sin referencias indefinidas.
+[gateway/README.md](../gateway/README.md). Las secciones 19 y 22 incorporan esos resultados.
 
 ## Cierre pendiente
 
-- Integrar las PR en el orden acordado y verificar la PoC desde un clon de main
-  contra los contratos definitivos.
+- Cotejar la PoC con los contratos definitivos.
 - Tomar capturas de la entrega integrada y registrar el video personal.
-  Las fotos originales y el primer bosquejo de diseño siguen sin localizarse.
-- Verificar desde un clon limpio del commit final, actualizar el PDF y
-  repetir la revisión de secretos. Confirmar el commit oficial de E1 antes
+  Darwin incorporó su bosquejo H0 en evidencias/sesiones-diseno/.
+- Compilar y revisar el historial de secretos del commit final de entrega. Confirmar el commit oficial de E1 antes
   de etiquetarlo.
 
 ## Corrida local de aceptación
 
 La segunda corrida local levantó ocho contenedores saludables con el wrapper de Notificaciones en LF. El script de aceptación pasó con 401, 200, 201, 404, 409 y 422 y recuperó el aviso vinculado a la postulación. El script envía JSON por la entrada estándar de curl para funcionar en Git Bash.
+
+## Verificación desde main, 6 de diciembre de 2026
+
+La prueba partió de un clon limpio de main en 801566b, después de integrar
+#79, #66, #69, #64 y #65. El Maven Wrapper de Notificaciones se descargó
+con LF y las cuatro pruebas unitarias pasaron en Linux.
+
+- Ocho contenedores saludables. Solo Gateway publicó un puerto en el host.
+- La aceptación obtuvo los estados 401, 200, 201, 404, 409 y 422, y recuperó
+  el aviso correspondiente al identificador de la postulación.
+- Al recrear RabbitMQ con Notificaciones detenido y conservar su volumen,
+  siguieron presentes las colas duraderas de avisos y descartes.
+
+## Repetir la aceptación
+
+Desde Bash, ejecutar scripts/verificar-poc.sh con curl y jq contra la PoC.
+Usar SGAC_TOKEN_COORDINADOR y SGAC_TOKEN_ESTUDIANTE con tokens efímeros.
+SGAC_URL apunta a Gateway y por defecto es http://127.0.0.1:8080.
+El script crea datos sintéticos y comprueba que el aviso corresponda a la
+misma postulación. Mantener los tokens fuera del historial y las capturas.

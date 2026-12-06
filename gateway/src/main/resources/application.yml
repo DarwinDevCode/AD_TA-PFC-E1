@@ -45,6 +45,9 @@ spring:
                   args:
                     retries: 2
                     methods: GET
+                    # Solo 502, 503 y 504, como fija el acuerdo técnico; se anula la serie 5xx por defecto.
+                    statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE,GATEWAY_TIMEOUT
+                    series: ""
                     backoff:
                       firstBackoff: 100ms
                       maxBackoff: 400ms
