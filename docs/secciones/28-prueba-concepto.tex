@@ -16,8 +16,10 @@ consultar registros ajenos. En una prueba con RabbitMQ detenido, el alta
 respondió 201 y el evento pendiente se entregó a una cola de prueba al
 recuperar RabbitMQ.
 
-Quedan por ejecutar el flujo anterior con tokens de Keycloak y la cola de
-Notificaciones, y la prueba de indisponibilidad de Postulaciones desde
-el Gateway. Las capturas de aceptación se tomarán sobre la PoC integrada.
+Darwin registró el flujo completo con ocho contenedores saludables y tokens
+de Keycloak. Verificó la entrega de un solo aviso al reenviar el evento,
+la cola de descartes y la respuesta 503 del Gateway ante la caída de
+Notificaciones. La evidencia y los resultados de las corridas están en
+\path{gateway/README.md} y \path{docs/verificacion-e2.md}.
 Elegibilidad, Evaluación y Seguimiento quedan fuera de la ejecución de
 esta PoC y se implementarán en la Semana 7.

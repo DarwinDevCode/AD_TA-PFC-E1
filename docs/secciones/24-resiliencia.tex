@@ -10,9 +10,7 @@ transacción.
 \subsection{Interacciones sincrónicas}
 
 \begin{description}
-  \item[Gateway a servicios.] El diseño prevé tiempos de espera acotados
-    y una respuesta 503 cuando el destino no esté disponible. Quedan por
-    verificar la configuración de las rutas y los umbrales del disyuntor.
+  \item[Gateway a servicios.] El Gateway aplica un límite de 3 segundos por ruta y devuelve 503 en \path{application/problem+json}. Darwin registró un 503 en 1,86 segundos con Notificaciones detenido.
     Las escrituras deben evitar reintentos automáticos sin una garantía de
     idempotencia.
   \item[Postulaciones a Elegibilidad (I-05).] E1 documenta una espera de
@@ -39,9 +37,13 @@ Postulaciones revisa el outbox cada dos segundos. Si el broker rechaza la
 publicación, el mensaje no se puede enrutar o la confirmación no llega a
 tiempo, se incrementa el contador y el evento puede reintentarse pasados
 cinco segundos. El mensaje conserva el mismo identificador en cada envío.
-El consumidor deberá deduplicar por ese identificador y enviar a la cola de
-mensajes descartados los casos que agoten sus reintentos. La configuración
-del consumidor y su comportamiento quedan por verificar con Notificaciones.
+El publicador procesa un evento por ciclo. Con 100 eventos pendientes,
+solo la cadencia de dos segundos supone unos 200 segundos, más el tiempo
+de cada publicación. Es una limitación del diseño actual de la PoC.
+El consumidor de Notificaciones deduplica por identificador y hace tres
+intentos, con esperas de uno y dos segundos. Darwin verificó que un evento
+repetido no creó otro aviso y que el mensaje rechazado llegó a la cola de
+descartes.
 
 La prueba de Postulaciones detuvo RabbitMQ, verificó que el alta siguió
 respondiendo con 201 y comprobó que la cola de prueba recibió el evento

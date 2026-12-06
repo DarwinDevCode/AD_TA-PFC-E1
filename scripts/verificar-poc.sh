@@ -21,8 +21,12 @@ request() {
                   --dump-header "$tmp/headers" --write-out '%{http_code}'
                   --request "$method")
   if [[ -n "$token" ]]; then flags+=(--header "Authorization: Bearer $token"); fi
-  if [[ -n "$data" ]]; then flags+=(--header 'Content-Type: application/json' --data "$data"); fi
-  actual=$(curl "${flags[@]}" "$base$endpoint")
+  if [[ -n "$data" ]]; then
+    flags+=(--header 'Content-Type: application/json' --data-binary @-)
+    actual=$(printf '%s' "$data" | curl "${flags[@]}" "$base$endpoint")
+  else
+    actual=$(curl "${flags[@]}" "$base$endpoint")
+  fi
   [[ "$actual" == "$expected" ]] || fail "$method $endpoint esperaba HTTP $expected y obtuvo $actual"
   if (( expected >= 400 )); then
     grep -qi '^Content-Type: application/problem+json' "$tmp/headers" || fail "Error sin application/problem+json"
