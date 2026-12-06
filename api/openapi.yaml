@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "SGAC API REST",
-    "version": "0.1.0",
-    "description": "Borrador provisional E2, cinco operaciones de la PoC. Campos de negocio propuestos a partir de RF-01, RF-02 y RF-05; pendientes de revisión con Melanie. Emisor y URL de token pendientes de Darwin. No acredita implementación."
+    "version": "0.2.0",
+    "description": "Contrato de E2: cinco operaciones PoC y diseño de Semana 7. Las rutas no implementadas están marcadas como propuestas; requieren conformidad de Melanie y revisión del equipo. Los ejemplos son sintéticos."
   },
   "servers": [
     {
@@ -16,6 +16,18 @@
     },
     {
       "name": "Notificaciones"
+    },
+    {
+      "name": "Elegibilidad"
+    },
+    {
+      "name": "Evaluación"
+    },
+    {
+      "name": "Seguimiento"
+    },
+    {
+      "name": "Interno (no expuesto por gateway)"
     }
   ],
   "security": [
@@ -42,7 +54,7 @@
         "x-rf": [
           "RF-01"
         ],
-        "x-estado": "PoC prevista",
+        "x-estado": "PoC E2; conformidad final pendiente",
         "parameters": [
           {
             "$ref": "#/components/parameters/Page"
@@ -106,7 +118,7 @@
         "x-rf": [
           "RF-01"
         ],
-        "x-estado": "PoC prevista",
+        "x-estado": "PoC E2; conformidad final pendiente",
         "requestBody": {
           "required": true,
           "content": {
@@ -187,7 +199,7 @@
         "x-rf": [
           "RF-02"
         ],
-        "x-estado": "PoC prevista",
+        "x-estado": "PoC E2; conformidad final pendiente",
         "description": "El estudiante se obtiene del sub del JWT. En la PoC la validación queda PENDIENTE.",
         "requestBody": {
           "required": true,
@@ -281,9 +293,9 @@
           "coordinador"
         ],
         "x-rf": [
-          "RF-05"
+          "RF-05a"
         ],
-        "x-estado": "PoC prevista",
+        "x-estado": "PoC E2; conformidad final pendiente",
         "description": "Solo el titular (sub) o el coordinador.",
         "parameters": [
           {
@@ -355,9 +367,9 @@
           "administrador"
         ],
         "x-rf": [
-          "RF-05"
+          "RF-05b"
         ],
-        "x-estado": "PoC prevista",
+        "x-estado": "PoC E2; conformidad final pendiente",
         "description": "Filtra por sub del JWT y ordena del más reciente al más antiguo.",
         "parameters": [
           {
@@ -409,6 +421,1312 @@
           }
         }
       }
+    },
+    "/api/v1/convocatorias/{convocatoriaId}": {
+      "get": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "consultarConvocatoria",
+        "summary": "Consultar convocatoria",
+        "description": "Consulta los requisitos y plazos de una convocatoria.",
+        "x-rf": [
+          "RF-01"
+        ],
+        "x-roles": [
+          "estudiante",
+          "docente",
+          "coordinador",
+          "comision",
+          "decano",
+          "administrador"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Convocatoria"
+                },
+                "example": {
+                  "id": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "asignatura": "Aplicaciones Distribuidas",
+                  "requisitos": [
+                    "Matrícula vigente"
+                  ],
+                  "cupos": 2,
+                  "fechaInicio": "2026-12-03T08:00:00Z",
+                  "fechaFin": "2026-12-10T23:59:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "convocatoriaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/postulaciones/{postulacionId}/documentos/{documentoId}/revision": {
+      "put": {
+        "tags": [
+          "Postulaciones"
+        ],
+        "operationId": "revisarDocumento",
+        "summary": "Revisar anexo",
+        "description": "Registra aprobación u observación, revisor obtenido del token y fecha.",
+        "x-rf": [
+          "RF-04"
+        ],
+        "x-roles": [
+          "coordinador"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoRevisado"
+                },
+                "example": {
+                  "documentoId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "estado": "OBSERVADO",
+                  "observacion": "Adjuntar certificado legible",
+                  "revisor": "coordinador-prueba",
+                  "fecha": "2026-12-06T15:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postulacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          },
+          {
+            "name": "documentoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionDocumento"
+              },
+              "example": {
+                "estado": "OBSERVADO",
+                "observacion": "Adjuntar certificado legible"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluaciones/postulaciones/{postulacionId}/meritos": {
+      "put": {
+        "tags": [
+          "Evaluación"
+        ],
+        "operationId": "calificarMeritos",
+        "summary": "Calificar méritos",
+        "description": "Valida cada puntaje contra el máximo del rubro de la rúbrica.",
+        "x-rf": [
+          "RF-06"
+        ],
+        "x-roles": [
+          "comision"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeritosRegistrados"
+                },
+                "example": {
+                  "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "rubros": [
+                    {
+                      "rubro": "Rendimiento académico",
+                      "puntaje": 8.5
+                    }
+                  ],
+                  "evaluador": "comision-prueba",
+                  "fecha": "2026-12-06T15:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postulacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Meritos"
+              },
+              "example": {
+                "rubros": [
+                  {
+                    "rubro": "Rendimiento académico",
+                    "puntaje": 8.5
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluaciones/postulaciones/{postulacionId}/oposicion/sorteo": {
+      "post": {
+        "tags": [
+          "Evaluación"
+        ],
+        "operationId": "sortearOposicion",
+        "summary": "Sortear tema",
+        "description": "Registra la citación y emite el evento evaluacion.citacion-registrada.",
+        "x-rf": [
+          "RF-07"
+        ],
+        "x-roles": [
+          "comision"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Citacion"
+                },
+                "example": {
+                  "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "tema": "Sockets TCP",
+                  "fechaOposicion": "2026-12-06T15:00:00Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                },
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postulacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudSorteo"
+              },
+              "example": {
+                "temas": [
+                  "Sockets TCP",
+                  "RPC"
+                ],
+                "fechaOposicion": "2026-12-06T15:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluaciones/postulaciones/{postulacionId}/oposicion/puntaje": {
+      "put": {
+        "tags": [
+          "Evaluación"
+        ],
+        "operationId": "calificarOposicion",
+        "summary": "Registrar oposición",
+        "description": "Valida el máximo de la rúbrica, guarda el evaluador y fecha.",
+        "x-rf": [
+          "RF-07"
+        ],
+        "x-roles": [
+          "comision"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OposicionRegistrada"
+                },
+                "example": {
+                  "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "puntaje": 9,
+                  "evaluador": "comision-prueba",
+                  "fecha": "2026-12-06T15:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postulacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PuntajeOposicion"
+              },
+              "example": {
+                "puntaje": 9,
+                "observacion": "Explicó la comunicación síncrona"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluaciones/convocatorias/{convocatoriaId}/resultados": {
+      "post": {
+        "tags": [
+          "Evaluación"
+        ],
+        "operationId": "publicarResultados",
+        "summary": "Consolidar y publicar resultados",
+        "description": "Solo publica con postulaciones validadas y calificadas; aplica cupos y criterio de desempate. Emite evaluacion.resultados-publicados.",
+        "x-rf": [
+          "RF-08"
+        ],
+        "x-roles": [
+          "coordinador"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadosConvocatoria"
+                },
+                "example": {
+                  "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "fechaPublicacion": "2026-12-06T15:00:00Z",
+                  "resultados": [
+                    {
+                      "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "puntajeTotal": 17.5,
+                      "orden": 1,
+                      "designado": true
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                },
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "convocatoriaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Evaluación"
+        ],
+        "operationId": "consultarResultados",
+        "summary": "Consultar resultados publicados",
+        "description": "Consulta resultados ya publicados.",
+        "x-rf": [
+          "RF-08"
+        ],
+        "x-roles": [
+          "estudiante",
+          "docente",
+          "coordinador",
+          "comision",
+          "decano",
+          "administrador"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadosConvocatoria"
+                },
+                "example": {
+                  "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "fechaPublicacion": "2026-12-06T15:00:00Z",
+                  "resultados": [
+                    {
+                      "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "puntajeTotal": 17.5,
+                      "orden": 1,
+                      "designado": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "convocatoriaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/ayudantias/{ayudantiaId}/planificaciones": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "registrarPlanificacion",
+        "summary": "Registrar planificación",
+        "description": "Solo titular; máximo 20 horas semanales sin solapamiento, según requisito de diseño.",
+        "x-rf": [
+          "RF-10"
+        ],
+        "x-roles": [
+          "estudiante"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanificacionRegistrada"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "planificacion": {
+                    "semana": "2026-12-07",
+                    "actividades": [
+                      {
+                        "tema": "Práctica de sockets",
+                        "inicio": "2026-12-07T14:00:00Z",
+                        "fin": "2026-12-07T16:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                },
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ayudantiaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Planificacion"
+              },
+              "example": {
+                "semana": "2026-12-07",
+                "actividades": [
+                  {
+                    "tema": "Práctica de sockets",
+                    "inicio": "2026-12-07T14:00:00Z",
+                    "fin": "2026-12-07T16:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ayudantias/{ayudantiaId}/sesiones": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "registrarSesion",
+        "summary": "Registrar sesión",
+        "description": "Registra tema, fecha, tareas, asistencia y referencias de evidencias de la ayudantía propia.",
+        "x-rf": [
+          "RF-09"
+        ],
+        "x-roles": [
+          "estudiante"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SesionRegistrada"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "sesion": {
+                    "fecha": "2026-12-06T15:00:00Z",
+                    "tema": "Práctica de sockets",
+                    "tareas": [
+                      "Revisar cliente TCP"
+                    ],
+                    "asistencia": 12,
+                    "evidencias": [
+                      "practica-sockets.pdf"
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                },
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ayudantiaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sesion"
+              },
+              "example": {
+                "fecha": "2026-12-06T15:00:00Z",
+                "tema": "Práctica de sockets",
+                "tareas": [
+                  "Revisar cliente TCP"
+                ],
+                "asistencia": 12,
+                "evidencias": [
+                  "practica-sockets.pdf"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ayudantias/{ayudantiaId}/informes/{informeId}": {
+      "get": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "consultarInforme",
+        "summary": "Consultar informe",
+        "description": "El docente asignado o titular consulta sesiones y evidencias del periodo.",
+        "x-rf": [
+          "RF-11"
+        ],
+        "x-roles": [
+          "docente",
+          "estudiante"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Informe"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "periodo": "Diciembre 2026",
+                  "sesiones": [
+                    {
+                      "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                      "sesion": {
+                        "fecha": "2026-12-06T15:00:00Z",
+                        "tema": "Práctica de sockets",
+                        "tareas": [
+                          "Revisar cliente TCP"
+                        ],
+                        "asistencia": 12,
+                        "evidencias": [
+                          "practica-sockets.pdf"
+                        ]
+                      }
+                    }
+                  ],
+                  "estado": "OBSERVADO",
+                  "observacion": "Completar evidencia de asistencia"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ayudantiaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          },
+          {
+            "name": "informeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/ayudantias/{ayudantiaId}/informes/{informeId}/revision": {
+      "put": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "revisarInforme",
+        "summary": "Revisar informe",
+        "description": "Registra aprobación u observación y emite seguimiento.informe-revisado.",
+        "x-rf": [
+          "RF-11"
+        ],
+        "x-roles": [
+          "docente"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Informe"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "periodo": "Diciembre 2026",
+                  "sesiones": [
+                    {
+                      "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                      "sesion": {
+                        "fecha": "2026-12-06T15:00:00Z",
+                        "tema": "Práctica de sockets",
+                        "tareas": [
+                          "Revisar cliente TCP"
+                        ],
+                        "asistencia": 12,
+                        "evidencias": [
+                          "practica-sockets.pdf"
+                        ]
+                      }
+                    }
+                  ],
+                  "estado": "OBSERVADO",
+                  "observacion": "Completar evidencia de asistencia"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ayudantiaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          },
+          {
+            "name": "informeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInforme"
+              },
+              "example": {
+                "estado": "OBSERVADO",
+                "observacion": "Completar evidencia de asistencia"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ayudantias/{ayudantiaId}/certificado": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "emitirCertificado",
+        "summary": "Emitir certificado",
+        "description": "Solo titular, después de aprobar el informe final y verificar la autorización del decano; rechaza si falta alguna condición.",
+        "x-rf": [
+          "RF-12"
+        ],
+        "x-roles": [
+          "estudiante"
+        ],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "BearerJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Certificado"
+                },
+                "example": {
+                  "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "asignatura": "Aplicaciones Distribuidas",
+                  "periodo": "Octubre 2026 - febrero 2027",
+                  "horas": 40,
+                  "autorizadoPor": "decano-prueba",
+                  "fecha": "2026-12-06T15:00:00Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                },
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ayudantiaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/interno/convocatorias/{convocatoriaId}/postulaciones-validadas": {
+      "get": {
+        "tags": [
+          "Interno (no expuesto por gateway)"
+        ],
+        "operationId": "consultarPostulacionesValidadas",
+        "summary": "I-07: consultar postulaciones validadas",
+        "description": "Evaluación consulta a Postulaciones antes de consolidar; ruta y campos propuestos para Semana 7. No publicar mediante gateway.",
+        "x-rf": [
+          "RF-08"
+        ],
+        "x-roles": [],
+        "x-estado": "Diseño Semana 7 (propuesto; no implementado)",
+        "security": [
+          {
+            "ServicioOAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostulacionesValidadas"
+                },
+                "example": {
+                  "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "contenido": [
+                    {
+                      "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                      "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                      "estudianteId": "estudiante-prueba",
+                      "validacion": "VALIDADA"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "convocatoriaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+            }
+          }
+        ],
+        "servers": [
+          {
+            "url": "http://postulaciones:8081"
+          }
+        ],
+        "x-interaccion": "I-07",
+        "x-cliente": "evaluacion"
+      }
+    },
+    "/api/v1/estudiantes/{estudianteId}/elegibilidad": {
+      "get": {
+        "tags": [
+          "Elegibilidad",
+          "Interno (no expuesto por gateway)"
+        ],
+        "operationId": "consultarElegibilidad",
+        "summary": "I-05: consultar requisitos académicos",
+        "description": "Contrato de E1 preservado (1.0.0). Elegibilidad espera hasta 2 s; Postulaciones hasta 3 s, reintenta cada 60 s ante falla. Seguridad de cliente propuesta para Semana 7. La forma de errores de I-05 conserva el contrato histórico.",
+        "x-rf": [
+          "RF-03"
+        ],
+        "x-interaccion": "I-05",
+        "x-estado": "Diseño Semana 7; contrato legado E1",
+        "servers": [
+          {
+            "url": "http://elegibilidad:8082"
+          }
+        ],
+        "security": [
+          {
+            "ServicioOAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/parameters/0"
+          },
+          {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/parameters/1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/responses/200"
+          },
+          "400": {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/responses/404"
+          },
+          "503": {
+            "$ref": "../src/contrato/elegibilidad-v1.yaml#/paths/~1estudiantes~1{estudianteId}~1elegibilidad/get/responses/503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -417,7 +1735,17 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "Roles en realm_access.roles; identidad en sub. URL de token y emisor pendientes de confirmación H0/H1."
+        "description": "JWT de Keycloak: roles en realm_access.roles, identidad en sub. Emisor http://localhost:8080/auth/realms/sgac; token local http://localhost:8080/auth/realms/sgac/protocol/openid-connect/token. Cliente sgac-pruebas solo para PoC."
+      },
+      "ServicioOAuth": {
+        "type": "oauth2",
+        "description": "Credenciales de cliente de Keycloak, diseño Semana 7; no disponible en PoC.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "http://keycloak:8080/auth/realms/sgac/protocol/openid-connect/token",
+            "scopes": {}
+          }
+        }
       }
     },
     "parameters": {
@@ -742,6 +2070,756 @@
             }
           }
         ]
+      },
+      "RevisionDocumento": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "APROBADO",
+              "OBSERVADO"
+            ]
+          },
+          "observacion": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Adjuntar certificado legible"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "example": {
+          "estado": "OBSERVADO",
+          "observacion": "Adjuntar certificado legible"
+        }
+      },
+      "DocumentoRevisado": {
+        "type": "object",
+        "properties": {
+          "documentoId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "APROBADO",
+              "OBSERVADO"
+            ]
+          },
+          "observacion": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Adjuntar certificado legible"
+          },
+          "revisor": {
+            "type": "string",
+            "minLength": 1,
+            "example": "coordinador-prueba"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "documentoId",
+          "estado",
+          "observacion",
+          "revisor",
+          "fecha"
+        ],
+        "example": {
+          "documentoId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "estado": "OBSERVADO",
+          "observacion": "Adjuntar certificado legible",
+          "revisor": "coordinador-prueba",
+          "fecha": "2026-12-06T15:00:00Z"
+        }
+      },
+      "Meritos": {
+        "type": "object",
+        "properties": {
+          "rubros": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rubro": {
+                  "type": "string",
+                  "minLength": 1,
+                  "example": "Rendimiento académico"
+                },
+                "puntaje": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "rubro",
+                "puntaje"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rubros"
+        ],
+        "example": {
+          "rubros": [
+            {
+              "rubro": "Rendimiento académico",
+              "puntaje": 8.5
+            }
+          ]
+        }
+      },
+      "MeritosRegistrados": {
+        "type": "object",
+        "properties": {
+          "postulacionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "rubros": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rubro": {
+                  "type": "string",
+                  "minLength": 1,
+                  "example": "Rendimiento académico"
+                },
+                "puntaje": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "rubro",
+                "puntaje"
+              ]
+            }
+          },
+          "evaluador": {
+            "type": "string",
+            "minLength": 1,
+            "example": "comision-prueba"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "postulacionId",
+          "rubros",
+          "evaluador",
+          "fecha"
+        ],
+        "example": {
+          "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "rubros": [
+            {
+              "rubro": "Rendimiento académico",
+              "puntaje": 8.5
+            }
+          ],
+          "evaluador": "comision-prueba",
+          "fecha": "2026-12-06T15:00:00Z"
+        }
+      },
+      "SolicitudSorteo": {
+        "type": "object",
+        "properties": {
+          "temas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "example": "Sockets TCP"
+            }
+          },
+          "fechaOposicion": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "temas",
+          "fechaOposicion"
+        ],
+        "example": {
+          "temas": [
+            "Sockets TCP",
+            "RPC"
+          ],
+          "fechaOposicion": "2026-12-06T15:00:00Z"
+        }
+      },
+      "Citacion": {
+        "type": "object",
+        "properties": {
+          "postulacionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "tema": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Sockets TCP"
+          },
+          "fechaOposicion": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "postulacionId",
+          "tema",
+          "fechaOposicion"
+        ],
+        "example": {
+          "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "tema": "Sockets TCP",
+          "fechaOposicion": "2026-12-06T15:00:00Z"
+        }
+      },
+      "PuntajeOposicion": {
+        "type": "object",
+        "properties": {
+          "puntaje": {
+            "type": "number",
+            "minimum": 0
+          },
+          "observacion": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Explicó la comunicación síncrona"
+          }
+        },
+        "required": [
+          "puntaje"
+        ],
+        "example": {
+          "puntaje": 9,
+          "observacion": "Explicó la comunicación síncrona"
+        }
+      },
+      "OposicionRegistrada": {
+        "type": "object",
+        "properties": {
+          "postulacionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "puntaje": {
+            "type": "number",
+            "minimum": 0
+          },
+          "evaluador": {
+            "type": "string",
+            "minLength": 1,
+            "example": "comision-prueba"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "postulacionId",
+          "puntaje",
+          "evaluador",
+          "fecha"
+        ],
+        "example": {
+          "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "puntaje": 9,
+          "evaluador": "comision-prueba",
+          "fecha": "2026-12-06T15:00:00Z"
+        }
+      },
+      "ResultadoMerito": {
+        "type": "object",
+        "properties": {
+          "postulacionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "puntajeTotal": {
+            "type": "number",
+            "minimum": 0
+          },
+          "orden": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "designado": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "postulacionId",
+          "puntajeTotal",
+          "orden",
+          "designado"
+        ],
+        "example": {
+          "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "puntajeTotal": 17.5,
+          "orden": 1,
+          "designado": true
+        }
+      },
+      "ResultadosConvocatoria": {
+        "type": "object",
+        "properties": {
+          "convocatoriaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "fechaPublicacion": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          },
+          "resultados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultadoMerito"
+            }
+          }
+        },
+        "required": [
+          "convocatoriaId",
+          "fechaPublicacion",
+          "resultados"
+        ],
+        "example": {
+          "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "fechaPublicacion": "2026-12-06T15:00:00Z",
+          "resultados": [
+            {
+              "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+              "puntajeTotal": 17.5,
+              "orden": 1,
+              "designado": true
+            }
+          ]
+        }
+      },
+      "Planificacion": {
+        "type": "object",
+        "properties": {
+          "semana": {
+            "type": "string",
+            "format": "date"
+          },
+          "actividades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "example": "Práctica de sockets"
+                },
+                "inicio": {
+                  "type": "string",
+                  "format": "date-time",
+                  "example": "2026-12-06T15:00:00Z"
+                },
+                "fin": {
+                  "type": "string",
+                  "format": "date-time",
+                  "example": "2026-12-06T15:00:00Z"
+                }
+              },
+              "required": [
+                "tema",
+                "inicio",
+                "fin"
+              ]
+            }
+          }
+        },
+        "required": [
+          "semana",
+          "actividades"
+        ],
+        "example": {
+          "semana": "2026-12-07",
+          "actividades": [
+            {
+              "tema": "Práctica de sockets",
+              "inicio": "2026-12-07T14:00:00Z",
+              "fin": "2026-12-07T16:00:00Z"
+            }
+          ]
+        }
+      },
+      "PlanificacionRegistrada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "ayudantiaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "planificacion": {
+            "$ref": "#/components/schemas/Planificacion"
+          }
+        },
+        "required": [
+          "id",
+          "ayudantiaId",
+          "planificacion"
+        ],
+        "example": {
+          "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "planificacion": {
+            "semana": "2026-12-07",
+            "actividades": [
+              {
+                "tema": "Práctica de sockets",
+                "inicio": "2026-12-07T14:00:00Z",
+                "fin": "2026-12-07T16:00:00Z"
+              }
+            ]
+          }
+        }
+      },
+      "Sesion": {
+        "type": "object",
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          },
+          "tema": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Práctica de sockets"
+          },
+          "tareas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "example": "Revisar cliente TCP"
+            }
+          },
+          "asistencia": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidencias": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "example": "practica-sockets.pdf"
+            }
+          }
+        },
+        "required": [
+          "fecha",
+          "tema",
+          "tareas",
+          "asistencia",
+          "evidencias"
+        ],
+        "example": {
+          "fecha": "2026-12-06T15:00:00Z",
+          "tema": "Práctica de sockets",
+          "tareas": [
+            "Revisar cliente TCP"
+          ],
+          "asistencia": 12,
+          "evidencias": [
+            "practica-sockets.pdf"
+          ]
+        }
+      },
+      "SesionRegistrada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "ayudantiaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "sesion": {
+            "$ref": "#/components/schemas/Sesion"
+          }
+        },
+        "required": [
+          "id",
+          "ayudantiaId",
+          "sesion"
+        ],
+        "example": {
+          "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "sesion": {
+            "fecha": "2026-12-06T15:00:00Z",
+            "tema": "Práctica de sockets",
+            "tareas": [
+              "Revisar cliente TCP"
+            ],
+            "asistencia": 12,
+            "evidencias": [
+              "practica-sockets.pdf"
+            ]
+          }
+        }
+      },
+      "RevisionInforme": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "APROBADO",
+              "OBSERVADO"
+            ]
+          },
+          "observacion": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Completar evidencia de asistencia"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "example": {
+          "estado": "OBSERVADO",
+          "observacion": "Completar evidencia de asistencia"
+        }
+      },
+      "Informe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "ayudantiaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "periodo": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Diciembre 2026"
+          },
+          "sesiones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesionRegistrada"
+            }
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "APROBADO",
+              "OBSERVADO"
+            ]
+          },
+          "observacion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ayudantiaId",
+          "periodo",
+          "sesiones",
+          "estado",
+          "observacion"
+        ],
+        "example": {
+          "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "periodo": "Diciembre 2026",
+          "sesiones": [
+            {
+              "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+              "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+              "sesion": {
+                "fecha": "2026-12-06T15:00:00Z",
+                "tema": "Práctica de sockets",
+                "tareas": [
+                  "Revisar cliente TCP"
+                ],
+                "asistencia": 12,
+                "evidencias": [
+                  "practica-sockets.pdf"
+                ]
+              }
+            }
+          ],
+          "estado": "OBSERVADO",
+          "observacion": "Completar evidencia de asistencia"
+        }
+      },
+      "Certificado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "ayudantiaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "asignatura": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Aplicaciones Distribuidas"
+          },
+          "periodo": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Octubre 2026 - febrero 2027"
+          },
+          "horas": {
+            "type": "number",
+            "minimum": 0
+          },
+          "autorizadoPor": {
+            "type": "string",
+            "minLength": 1,
+            "example": "decano-prueba"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-06T15:00:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "ayudantiaId",
+          "asignatura",
+          "periodo",
+          "horas",
+          "autorizadoPor",
+          "fecha"
+        ],
+        "example": {
+          "id": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "ayudantiaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "asignatura": "Aplicaciones Distribuidas",
+          "periodo": "Octubre 2026 - febrero 2027",
+          "horas": 40,
+          "autorizadoPor": "decano-prueba",
+          "fecha": "2026-12-06T15:00:00Z"
+        }
+      },
+      "PostulacionValidada": {
+        "type": "object",
+        "properties": {
+          "postulacionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "convocatoriaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "estudianteId": {
+            "type": "string",
+            "minLength": 1,
+            "example": "estudiante-prueba"
+          },
+          "validacion": {
+            "type": "string",
+            "enum": [
+              "VALIDADA"
+            ]
+          }
+        },
+        "required": [
+          "postulacionId",
+          "convocatoriaId",
+          "estudianteId",
+          "validacion"
+        ],
+        "example": {
+          "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+          "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "estudianteId": "estudiante-prueba",
+          "validacion": "VALIDADA"
+        }
+      },
+      "PostulacionesValidadas": {
+        "type": "object",
+        "properties": {
+          "convocatoriaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "57021344-bbc4-4fd0-841c-e73b5b22a108"
+          },
+          "contenido": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostulacionValidada"
+            }
+          }
+        },
+        "required": [
+          "convocatoriaId",
+          "contenido"
+        ],
+        "example": {
+          "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+          "contenido": [
+            {
+              "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+              "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+              "estudianteId": "estudiante-prueba",
+              "validacion": "VALIDADA"
+            }
+          ]
+        }
       }
     },
     "responses": {
