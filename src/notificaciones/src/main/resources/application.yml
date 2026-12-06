@@ -1,0 +1,43 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: notificaciones
+  datasource:
+    url: ${BD_NOTIFICACIONES_URL:jdbc:postgresql://bd-notificaciones:5432/notificaciones}
+    username: ${BD_NOTIFICACIONES_USUARIO}
+    password: ${BD_NOTIFICACIONES_CLAVE}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq}
+    username: ${RABBITMQ_USUARIO}
+    password: ${RABBITMQ_CLAVE}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2
+          max-interval: 4000ms
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SGAC_ISSUER_EXTERNO}
+          jwk-set-uri: ${SGAC_JWKS_INTERNO}
+  mvc:
+    problemdetails:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
