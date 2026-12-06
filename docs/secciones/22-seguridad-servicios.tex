@@ -1,0 +1,53 @@
+\section{Seguridad entre servicios}
+\label{sec:seguridad-servicios}
+
+La seguridad de los sistemas de microservicios ya se ha revisado de forma sistemática \cite{pereiravale2021security,berardi2022security}. Esta sección recoge solo las decisiones que el SGAC necesita para RNF-06 y RNF-08: quién emite las credenciales, quién las verifica, cómo se renuevan, cómo se identifican los servicios entre sí y dónde se guardan los secretos. Las decisiones están en ADR-006 y la configuración, en \path{infra/keycloak/} y \path{gateway/}.
+
+\subsection{Emisión del token}
+
+Keycloak 26.8.2 es el único emisor. El realm \texttt{sgac} contiene los seis roles de RNF-06 como roles de realm y dos clientes:
+
+\begin{itemize}
+  \item \texttt{sgac-web}: cliente público para la aplicación Angular y el móvil. Usa el flujo de código de autorización con PKCE (S256), así que la contraseña solo se escribe en la página de Keycloak y el cliente nunca la ve. No tiene secreto, porque una aplicación en el navegador no puede guardarlo.
+  \item \texttt{sgac-pruebas}: cliente público con el flujo de contraseña directa, solo para obtener tokens desde la línea de comandos en la PoC y en las pruebas. No debe existir en el realm de producción.
+\end{itemize}
+
+El token de acceso es un JWT firmado con RS256 por Keycloak. Lleva la identidad del usuario en \texttt{sub}, sus roles en \texttt{realm\_access.roles} y el emisor en \texttt{iss}. El realm tiene activa la protección contra fuerza bruta: tras 5 contraseñas incorrectas, la cuenta se bloquea por un tiempo.
+
+\subsection{Verificación}
+
+El token se verifica dos veces. El gateway comprueba la firma, la expiración y el emisor antes de enrutar (sección~\ref{sec:api-gateway}). Después, cada servicio vuelve a verificarlo con la misma configuración y además comprueba el rol y la propiedad del recurso. Postulaciones y Notificaciones lo hacen en la PoC con Spring Security, y el mismo token de Keycloak se aceptó en el gateway y en los dos servicios. La segunda verificación evita que un contenedor de la red interna pueda llamar a un servicio sin token, aunque se salte el gateway.
+
+Ni el gateway ni los servicios consultan a Keycloak por cada solicitud. Descargan las claves públicas del JWKS (I-18) por la red interna y las guardan en caché. Por eso, si Keycloak se detiene, los tokens vigentes siguen siendo aceptados y solo falla el inicio de sesión; así se comprobó en la PoC.
+
+\subsection{Renovación y revocación}
+
+El token de acceso dura 5 minutos. El cliente lo renueva con el \emph{refresh token}, que deja de servir si la sesión pasa 30 minutos sin uso o cumple 10 horas en total. Cerrar la sesión o desactivar un usuario en Keycloak impide renovar, pero no invalida el token de acceso ya emitido: como la verificación es local, ese token sigue siendo válido hasta que expira. El retraso máximo de una revocación es de 5 minutos. Se acepta a cambio de no depender de Keycloak en cada solicitud, y la matriz de RNF-06 debe confirmar que ese lapso no permite un acceso indebido.
+
+\subsection{Llamadas entre servicios}
+
+Las llamadas I-05 (Postulaciones a Elegibilidad) e I-07 (Evaluación a Postulaciones) no tienen un usuario detrás en todos los casos: la revalidación de RNF-04 se ejecuta sola cada 60 s. Por eso no basta con propagar el token del usuario. Cada servicio que llama tendrá un cliente confidencial en Keycloak y pedirá su propio token con el flujo de credenciales de cliente. El servicio llamado lo verificará igual que un token de usuario y comprobará que el cliente tenga permiso para esa operación. El secreto de cada cliente se inyecta por una variable de entorno.
+
+Esta parte se implementa en la Semana 7, junto con Elegibilidad en Spring Boot y Evaluación. En la PoC no hay llamadas entre servicios protegidas por token: Postulaciones todavía no llama a Elegibilidad, y el aislamiento descansa en las redes internas de Compose.
+
+\subsection{Custodia de credenciales}
+
+Solo \texttt{bd-identidad}, la base de Keycloak, guarda contraseñas de usuarios, y lo hace con el hash que aplica Keycloak. Los servicios no guardan contraseñas ni tokens: registran el \texttt{sub} del usuario como referencia. Postulaciones, por ejemplo, lo guarda como identificador del estudiante. El gateway no tiene ningún secreto, porque solo usa claves públicas.
+
+Cada base tiene su propio usuario y su propia clave, y cada contenedor recibe solo las credenciales que necesita. Postulaciones no conoce la clave de \texttt{bd-notificaciones} ni la de \texttt{bd-identidad}, y tampoco puede resolver sus nombres, porque están en otras redes.
+
+\subsection{Protección de secretos en el repositorio}
+
+\begin{itemize}
+  \item Los valores reales van en un archivo \texttt{.env} local que Git ignora. El repositorio solo tiene \texttt{.env.example}, con los nombres de las variables y los valores vacíos.
+  \item Los archivos \texttt{application.yml} leen las credenciales de variables de entorno sin valor por defecto. Si falta una, el servicio no arranca. En Compose, las variables obligatorias se declaran con \texttt{\$\{VARIABLE:?mensaje\}}, que detiene el despliegue si no están definidas.
+  \item El realm exportado no contiene contraseñas. La de los usuarios de prueba es el marcador \texttt{\$\{PRUEBAS\_CLAVE\_USUARIOS\}}, que Keycloak reemplaza al importar el realm con el valor del entorno. Los usuarios y correos son sintéticos (\texttt{@sgac.test}).
+  \item No se reutiliza nada del repositorio SGAC-FINAL, que tuvo credenciales expuestas; esas credenciales se revocan aparte.
+  \item Los tokens de prueba se piden en el momento y no se guardan en archivos, capturas ni en el historial de comandos.
+\end{itemize}
+
+La revisión preliminar de secretos de Melanie no encontró archivos \texttt{.env} ni coincidencias con patrones de tokens, claves privadas o URL con contraseña en el historial disponible. Debe repetirse cuando se integren las ramas de E2.
+
+\subsection{Pendiente para producción}
+
+En la PoC, el tráfico va por HTTP dentro de la máquina local. Para cumplir RNF-08, el despliegue en la UTEQ debe terminar TLS en el gateway, cambiar el emisor a la dirección pública con HTTPS (\texttt{KC\_HOSTNAME} y \texttt{SGAC\_ISSUER\_EXTERNO} a la vez) y quitar el cliente \texttt{sgac-pruebas}. El realm ya exige HTTPS para conexiones externas (\texttt{sslRequired} en \texttt{external}).

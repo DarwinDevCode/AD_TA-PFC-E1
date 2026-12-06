@@ -1,0 +1,56 @@
+\section{Arquitectura de microservicios}
+\label{sec:arquitectura-microservicios}
+
+\subsection{Diagrama de componentes}
+
+La Figura~\ref{fig:c4-componentes} abre los contenedores del C4 de nivel 2 (sección~\ref{sec:arquitectura-c4}) y muestra sus componentes. Se conservan las interacciones I-01 a I-13 de E1 y se agregan I-14 a I-19, que corresponden al cliente móvil, al API Gateway y a Keycloak. Con el gateway, I-02 a I-04 dejan de ir del navegador al servicio y pasan a ser el tramo entre el gateway y cada servicio. Los componentes con fondo gris forman parte de la prueba de concepto (PoC) de E2; los de fondo blanco están diseñados y se implementan en la Semana 7. Los nombres en cursiva son los de los contenedores en Compose.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[angle=90,height=0.86\textheight]{c4-nivel3-componentes.pdf}
+  \caption{Diagrama de componentes del SGAC (C4 nivel 3)}
+  \label{fig:c4-componentes}
+\end{figure}
+
+\subsection{Por qué estos cinco servicios}
+
+La división sigue las áreas del proceso de ayudantías y no las tablas de la base de datos. La revisión de Abgaz et al.\ sobre 35 estudios de descomposición de monolitos concluye que los métodos y herramientas automáticos todavía están en una etapa temprana y que no hay métricas ni conjuntos de datos comunes para validar sus resultados \cite{abgaz2023decomposition}. Además, esos métodos parten de un sistema existente, y el SGAC no tiene un monolito previo que analizar. Por eso los límites salen de las etapas del proceso y de los requisitos que cada etapa debe cumplir:
+
+\begin{itemize}
+  \item \textbf{Postulaciones} recibe el pico del último día de inscripción (RNF-02) y debe seguir disponible aunque fallen las demás partes (RNF-03). Separarla permite escalar solo esa parte.
+  \item \textbf{Elegibilidad} concentra el único contacto con el SGA, que es externo y puede no responder (RNF-04, RNF-10). Si estuviera dentro de Postulaciones, un SGA lento ocuparía recursos justo en el pico.
+  \item \textbf{Evaluación} trabaja con la comisión, en fechas puntuales, con puntajes que no pueden quedar en dos versiones (RF-06 a RF-08).
+  \item \textbf{Seguimiento} funciona durante todo el semestre, con otra carga y otro ritmo de cambio (RF-09 a RF-12).
+  \item \textbf{Notificaciones} entrega los avisos; su falla solo retrasa un correo y no debe frenar ningún registro (RNF-11).
+\end{itemize}
+
+Más servicios, por ejemplo uno para documentos y otro para méritos, harían que un cambio en un RF tocara varios servicios y multiplicarían los contratos para un equipo de tres personas. Menos servicios juntarían cargas que deben escalar o fallar por separado. El API Gateway y Keycloak no atienden ningún RF: existen por RNF-06, RNF-08 y RNF-11 y se tratan como componentes de plataforma. Con la división de RF-05 en RF-05a (estado, Postulaciones) y RF-05b (avisos, Notificaciones), cada RF tiene un único dueño y cada servicio tiene al menos un RF (ADR-003).
+
+\subsection{Base de datos por servicio}
+
+Cada servicio es dueño de sus datos y los guarda en su propio PostgreSQL. La Tabla~\ref{tab:datos-servicio} resume qué guarda cada uno y cómo obtiene lo que pertenece a otro servicio. Ninguna consulta cruza a la base de otro: los datos ajenos se piden por REST cuando la decisión necesita el valor vigente (I-05 e I-07) o llegan por eventos cuando basta con conocer un cambio ya registrado (I-08 a I-12).
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\linewidth}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.27\linewidth}@{}}
+\caption{Datos propios de cada servicio y forma de consultar los ajenos}\label{tab:datos-servicio}\\
+\toprule
+Servicio & Base & Datos propios & Datos de otros servicios \\
+\midrule
+\endfirsthead
+\toprule
+Servicio & Base & Datos propios & Datos de otros servicios \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Postulaciones & \texttt{bd-postulaciones} & Convocatorias, postulaciones, documentos, historial de estados y outbox & Pide el resultado académico a Elegibilidad por REST (I-05) y publica \path{postulacion.estado-cambiado} (I-08) \\ \addlinespace
+Elegibilidad & \texttt{bd-elegibilidad} & Registro de cada consulta al SGA y su resultado por requisito; no guarda el expediente & Lee el SGA por REST, solo lectura (I-06) \\ \addlinespace
+Evaluación & \texttt{bd-evaluacion} & Rúbricas, puntajes con versión, sorteos, orden de mérito y outbox & Pide las postulaciones validadas a Postulaciones por REST antes de consolidar (I-07) \\ \addlinespace
+Seguimiento & \texttt{bd-seguimiento} & Ayudantías, planificaciones, sesiones, informes, certificados y outbox & Recibe los resultados publicados por evento (I-12) y crea las ayudantías \\ \addlinespace
+Notificaciones & \texttt{bd-notificaciones} & Avisos, destinatario, estado de entrega, intentos y eventos procesados & Solo recibe eventos de la cola \texttt{notificaciones.avisos} (I-11) \\ \addlinespace
+Keycloak & \texttt{bd-identidad} & Usuarios, credenciales y roles & Ninguno: los servicios descargan sus claves públicas (I-18) \\
+\end{longtable}
+\endgroup
+
+El aislamiento no depende solo de la disciplina del equipo. En Compose, cada base está en su propia red interna y solo se conecta con su servicio dueño, y cada contenedor recibe únicamente sus credenciales. En la comprobación de Melanie, Postulaciones solo pudo resolver el nombre de su propia base. Así, aunque alguien intentara leer la base de Notificaciones desde Postulaciones, no la encontraría en la red ni tendría su contraseña.

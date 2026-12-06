@@ -1,0 +1,58 @@
+\section{Registro de cambios respecto de E1}
+\label{sec:registro-cambios-e2}
+
+Entre E1 y E2, el diseño del SGAC pasó por el taller FORM-TL-02, donde se planteó el C4 de nivel 3, y por la revisión cruzada de Angello Mendoza, del mismo taller (29 de noviembre de 2026). La Tabla~\ref{tab:cambios-e2} reúne las decisiones de E1 que cambiaron, qué motivó cada cambio y el ADR que lo registra. Las decisiones que no aparecen en la tabla siguen vigentes; entre ellas, los servicios por capacidad de ADR-001 y la separación entre REST y mensajería de ADR-002.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.38\linewidth}>{\raggedright\arraybackslash}p{.12\linewidth}@{}}
+\caption{Cambios de E2 respecto de E1}\label{tab:cambios-e2}\\
+\toprule
+Decisión de E1 & Qué motivó el cambio & Cambio realizado & ADR \\
+\midrule
+\endfirsthead
+\toprule
+Decisión de E1 & Qué motivó el cambio & Cambio realizado & ADR \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Stack del esqueleto: Python con FastAPI y SQLite (ADR-002, punto 3) & SQLite admite un solo escritor y no corre como servidor aparte, lo que choca con el pico de RNF-02 y con una base por servicio. El gateway con JWT necesitaba otra pieza en Python & Servicios y gateway en Spring Boot 3.5.9 con Java 21; un PostgreSQL 17.7 por servicio. Los contratos de I-05 e I-06 de E1 no cambian & ADR-007 \\ \addlinespace
+Acceso directo de la aplicación web a cada servicio, sin emisor de credenciales & El taller exigió un gateway como entrada única con autenticación y cuota. E1 no definía quién emite el token (RNF-06) & API Gateway con Spring Cloud Gateway y Keycloak como proveedor de identidad, con el realm \texttt{sgac} y los seis roles. Se diseña además un cliente móvil & ADR-006 \\ \addlinespace
+Elegibilidad y Notificaciones sin datos propios & Una base por servicio. Elegibilidad no dejaba constancia de sus lecturas al SGA (RNF-10) y Notificaciones no podía descartar eventos repetidos & \texttt{bd-elegibilidad} guarda el registro de consultas y \texttt{bd-notificaciones}, los avisos y los eventos procesados. El ADR-005 del taller, que estaba «Propuesto», queda aceptado dentro de ADR-003 & ADR-003 \\ \addlinespace
+RF-05 con dos servicios responsables & Observación 2 de Angello: un requisito con dos dueños no indica qué servicio cambia & RF-05 se divide en RF-05a (consultar el estado, Postulaciones) y RF-05b (recibir avisos, Notificaciones). Se conserva el número para no renumerar los 12 RF & ADR-003 \\ \addlinespace
+C4 de nivel 2 con las interacciones I-01 a I-13 & El taller pidió el nivel de componentes & C4 de nivel 3 con los componentes de cada servicio y las interacciones nuevas I-14 a I-19 (clientes, gateway y Keycloak). I-02 a I-04 pasan a ser el tramo entre el gateway y cada servicio & ADR-003, ADR-006 \\ \addlinespace
+Numeración de los ADR del taller (ADR-003 a ADR-005 del SGAC en FORM-TL-02) & El enunciado de E2 fija la numeración de los ADR del PFC & ADR-003 del taller pasa a ADR-006; ADR-004, a ADR-007; ADR-005 se integra en ADR-003. El índice de \texttt{docs/adr/} explica la equivalencia & ADR-003, ADR-006, ADR-007 \\ \addlinespace
+Esqueleto de Postulaciones en Python & Cambio de stack & Postulaciones se reimplementa en Spring Boot en \texttt{src/postulaciones/}, que es la versión de la PoC. El retiro de \path{src/servicio-b-postulaciones/} lo decide Melanie; Elegibilidad en Python se conserva hasta la Semana 7 & ADR-007 \\ \addlinespace
+Mensajería con RabbitMQ sin topología ni garantías detalladas & E2 exige definir los eventos, el productor y el consumidor & Exchange \texttt{sgac.eventos}, outbox en el productor, entrega «al menos una vez», consumidor idempotente y cola de mensajes rechazados. El descarte de Kafka queda registrado con sus razones & ADR-004 \\ \addlinespace
+Cuota del gateway sin cifra y sin límite de instancias & Observaciones 1 y 4 de Angello & Una sola instancia del gateway; cuota de 60 solicitudes por minuto por usuario y 120 por IP en \texttt{/auth/**}, con el cálculo en el ADR & ADR-006 \\ \addlinespace
+Llamadas entre servicios protegidas solo por la red interna (pendiente en el taller) & La revalidación de RNF-04 no tiene un usuario cuyo token se pueda propagar & Credenciales de cliente de Keycloak para I-05 e I-07, a implementar en la Semana 7 & ADR-006 \\
+\end{longtable}
+\endgroup
+
+\subsection{Observaciones de la revisión de diseño}
+
+La Tabla~\ref{tab:observaciones-angello} indica qué se hizo con cada observación de Angello. Ninguna se rechazó; la tercera se aplicó de una forma distinta a la propuesta.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.13\linewidth}>{\raggedright\arraybackslash}p{.42\linewidth}>{\raggedright\arraybackslash}p{.10\linewidth}@{}}
+\caption{Respuesta a la revisión cruzada de FORM-TL-02}\label{tab:observaciones-angello}\\
+\toprule
+Observación & Decisión & Motivo & Registro \\
+\midrule
+\endfirsthead
+\toprule
+Observación & Decisión & Motivo & Registro \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1. La cuota en memoria se duplica con dos instancias del gateway & Aplicada & Se fija una sola instancia con reinicio automático. Redis solo se justifica si hay que escalar el gateway, y eso exigirá un ADR nuevo & ADR-006 \\ \addlinespace
+2. RF-05 tiene dos dueños & Aplicada & RF-05a y RF-05b, uno por servicio, sin renumerar los RF de E1 & ADR-003 \\ \addlinespace
+3. El descarte de Kafka no tiene ADR & Aplicada de otra forma & No se crea un ADR-006 propio porque ese número corresponde al gateway según el enunciado. Las tres razones (volumen, no repetir el historial y no operar dos intermediarios) quedan en el ADR de comunicación & ADR-004 \\ \addlinespace
+4. La cuota no tiene cifra de partida & Aplicada & 60 solicitudes por minuto por usuario, calculadas a partir del uso de una postulación y de RNF-02; la PE-U2 la ajustará con la medición & ADR-006 \\
+\end{longtable}
+\endgroup
+
+No hay retroalimentación escrita del docente sobre E1 registrada en el repositorio. Por eso, la evidencia externa de los cambios es la revisión cruzada, que se conserva en el repositorio del taller (\path{docs/evidencias/angello/revision-angello-darwin-2026-11-29.md}).

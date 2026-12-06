@@ -1,29 +1,49 @@
 \section{Registros de decisiones de arquitectura}
 \label{sec:resumen-adr}
 
-Los registros completos están en \texttt{docs/adr/}. La Tabla~\ref{tab:adr} resume ambas decisiones; ambos están en estado «Aceptado».
+Los registros completos están en \texttt{docs/adr/}. La Tabla~\ref{tab:adr} resume las siete decisiones. ADR-001 y ADR-002 son de E1; ADR-003 a ADR-007 son de E2. ADR-003, ADR-006 y ADR-007 vienen del taller FORM-TL-02, donde tenían otra numeración; el índice de \texttt{docs/adr/} explica la equivalencia. ADR-007 reemplaza el punto 3 de ADR-002 (el stack del esqueleto); el resto de ADR-002 sigue vigente.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Resumen de ADR-001 y ADR-002}
-  \label{tab:adr}
-  \small
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.7cm}
-                                  >{\raggedright\arraybackslash}X
-                                  >{\raggedright\arraybackslash}X
-                                  >{\raggedright\arraybackslash}X@{}}
-    \toprule
-    \textbf{ADR} & \textbf{Decisión} & \textbf{Motivo} & \textbf{Consecuencias principales} \\
-    \midrule
-    ADR-001, estilo de arquitectura
-      & Servicios por capacidad de negocio: postulaciones, elegibilidad, evaluación, seguimiento y notificaciones, cada uno con sus datos. Se descartaron el monolito, el monolito modular y los microservicios de grano fino.
-      & Escalar solo postulaciones en el pico (RNF-02), mantener la recepción ante fallos de otros servicios (RNF-03), aislar al SGA (RNF-04, RNF-10) y desplegar por separado (RNF-11).
-      & Fallos parciales y latencia entre servicios, datos repartidos y más trabajo de despliegue y pruebas. \\
-    \addlinespace
-    ADR-002, mecanismo de comunicación
-      & REST con JSON para las interacciones sincrónicas y RabbitMQ para los avisos. Los servicios del esqueleto y el SGA simulado se implementan en Python con FastAPI.
-      & RF-03 y RF-05 requieren respuesta inmediata; la aplicación web usa REST sin intermediarios (RNF-12); según PE-U1, el protocolo no condiciona el umbral de RNF-01.
-      & Postulaciones depende en línea de elegibilidad, mitigado con tiempos de espera y «Validación pendiente»; el intermediario se incorpora desde E2. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\linewidth}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}@{}}
+\caption{Resumen de ADR-001 a ADR-007}\label{tab:adr}\\
+\toprule
+\textbf{ADR} & \textbf{Decisión} & \textbf{Motivo} & \textbf{Consecuencias principales} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ADR} & \textbf{Decisión} & \textbf{Motivo} & \textbf{Consecuencias principales} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ADR-001, estilo de arquitectura (Aceptado)
+  & Servicios por capacidad de negocio: postulaciones, elegibilidad, evaluación, seguimiento y notificaciones, cada uno con sus datos. Se descartaron el monolito, el monolito modular y los microservicios de grano fino.
+  & Escalar solo postulaciones en el pico (RNF-02), mantener la recepción ante fallos de otros servicios (RNF-03), aislar al SGA (RNF-04, RNF-10) y desplegar por separado (RNF-11).
+  & Fallos parciales y latencia entre servicios, datos repartidos y más trabajo de despliegue y pruebas. \\ \addlinespace
+ADR-002, mecanismo de comunicación (Aceptado; punto 3 reemplazado por ADR-007)
+  & REST con JSON para las interacciones sincrónicas y RabbitMQ para los avisos. El esqueleto de E1 se implementó en Python con FastAPI.
+  & RF-03 y RF-05 requieren respuesta inmediata; la aplicación web usa REST sin intermediarios (RNF-12); según PE-U1, el protocolo no condiciona el umbral de RNF-01.
+  & Postulaciones depende en línea de elegibilidad, mitigado con tiempos de espera y «Validación pendiente»; el intermediario se incorpora desde E2. \\ \addlinespace
+ADR-003, descomposición en servicios (Aceptado)
+  & Se confirman los cinco servicios de ADR-001, cada uno con su PostgreSQL. Elegibilidad guarda el registro de sus consultas al SGA y Notificaciones, sus avisos y los eventos procesados. RF-05 se divide en RF-05a (Postulaciones) y RF-05b (Notificaciones).
+  & Cada RF debe tener un único servicio dueño y ningún servicio debe leer la base de otro. Gateway y Keycloak no atienden RF: son plataforma.
+  & Cinco bases que respaldar y operar; los datos ajenos se piden por REST o llegan por eventos. \\ \addlinespace
+ADR-004, comunicación sincrónica y asincrónica (En elaboración)
+  & REST para I-05 e I-07; RabbitMQ con el exchange \texttt{sgac.eventos}, outbox en el productor, entrega «al menos una vez», consumidor idempotente y cola de mensajes rechazados. Se descarta Kafka.
+  & Un aviso no debe frenar el registro que lo origina (RNF-11) y no debe perderse si el intermediario cae.
+  & Los eventos pueden repetirse y el consumidor debe descartarlos; hay que vigilar la cola de rechazados. \\ \addlinespace
+ADR-005, estrategia de contenerización (Propuesto)
+  & Imágenes Java en dos etapas con usuario sin privilegios; un contenedor y un volumen por base; una red interna por base conectada solo con su dueño; comprobaciones de salud; credenciales por \texttt{.env}. Solo el gateway publica un puerto.
+  & El despliegue debe ser reproducible desde un clon limpio y separar las credenciales y los datos de cada servicio.
+  & Más consumo de recursos con tres PostgreSQL; quien administra Docker puede ver las credenciales inyectadas. \\ \addlinespace
+ADR-006, API Gateway e identidad (Aceptado)
+  & Spring Cloud Gateway como entrada única para web y móvil: validación del JWT, cuota de 60 solicitudes por minuto por usuario y enrutamiento con disyuntor. Keycloak emite los tokens; una sola instancia del gateway; credenciales de cliente para I-05 e I-07.
+  & RNF-06 exige autenticar el 100~\% de las operaciones protegidas; los clientes no deben conocer la topología interna (RNF-11).
+  & Dos contenedores más que operar; si el gateway cae, nadie entra; una revocación tarda hasta 5 minutos. \\ \addlinespace
+ADR-007, cambio de stack (Aceptado)
+  & Spring Boot 3.5.9 con Java 21 para los servicios y el gateway, Angular para la web y un PostgreSQL 17.7 por servicio.
+  & SQLite no soporta el pico de escrituras ni una base separada por servicio; el gateway con JWT necesita un stack común.
+  & Elegibilidad y Postulaciones se reescriben; las mediciones de E1 se repiten sobre el código nuevo. \\
+\end{longtable}
+\endgroup

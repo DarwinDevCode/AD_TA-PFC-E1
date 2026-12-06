@@ -1,0 +1,117 @@
+\section{API Gateway}
+\label{sec:api-gateway}
+
+El gateway es la única entrada del SGAC para el cliente web y el cliente móvil (ADR-006). Está hecho con Spring Cloud Gateway sobre Spring Boot 3.5.9, en la carpeta \path{gateway/}, y es el único contenedor de la PoC con un puerto publicado. Berardi et al.\ revisaron 290 publicaciones sobre seguridad en microservicios y encontraron un conocimiento disperso, centrado en escenarios particulares \cite{berardi2022security}. Por eso las reglas del gateway no se toman de una práctica general: quedan fijadas en ADR-006 y en \path{gateway/src/main/resources/application.yml}, y cada una tiene una prueba.
+
+Cada solicitud pasa por tres pasos, en este orden: validación del JWT, cuota de solicitudes y enrutamiento. Los errores que genera el propio gateway (401, 403, 429 y 503) se devuelven en el formato \texttt{application/problem+json} de RFC~9457, con la ruta pedida en el campo \texttt{instance}.
+
+\subsection{Rutas}
+
+La Tabla~\ref{tab:rutas-gateway} lista las rutas. El gateway enruta por prefijo y no reescribe la ruta: el servicio recibe la misma URL y la misma cabecera \texttt{Authorization} que envió el cliente. Cualquier ruta que no esté en la tabla responde 403. Elegibilidad no tiene ruta, porque solo la llaman otros servicios (I-05).
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.15\linewidth}>{\raggedright\arraybackslash}p{.10\linewidth}>{\raggedright\arraybackslash}p{.13\linewidth}@{}}
+\caption{Rutas del API Gateway}\label{tab:rutas-gateway}\\
+\toprule
+Ruta externa & Destino en Compose & Métodos & Acceso & Estado \\
+\midrule
+\endfirsthead
+\toprule
+Ruta externa & Destino en Compose & Métodos & Acceso & Estado \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\path{/auth/**} & \texttt{keycloak:8080} & GET, POST & Libre & PoC \\ \addlinespace
+\path{/api/v1/convocatorias/**} & \texttt{postulaciones:8081} & GET, POST & JWT & PoC \\ \addlinespace
+\path{/api/v1/postulaciones/**} & \texttt{postulaciones:8081} & GET, POST, PUT & JWT & PoC \\ \addlinespace
+\path{/api/v1/notificaciones/**} & \texttt{notificaciones:8085} & GET & JWT & PoC \\ \addlinespace
+\path{/api/v1/evaluaciones/**} & Evaluación & Por definir & JWT & Semana 7 \\ \addlinespace
+\path{/api/v1/ayudantias/**} & Seguimiento & Por definir & JWT & Semana 7 \\ \addlinespace
+\path{/actuator/health} & El propio gateway & GET & Libre & PoC \\
+\end{longtable}
+\endgroup
+
+Keycloak atiende todo bajo \path{/auth}, así que la página de inicio de sesión, el intercambio de código y la renovación del token pasan por el mismo puerto que el API. De este modo el cliente web no necesita una segunda dirección ni una regla de CORS para Keycloak.
+
+\subsection{Autenticación con JWT}
+
+El gateway actúa como servidor de recursos de OAuth~2.0. Con cada solicitud a \path{/api/**} comprueba tres cosas del token:
+
+\begin{itemize}
+  \item \textbf{Firma}: con las claves públicas de Keycloak, que descarga una vez desde el JWKS por la red interna y guarda en caché. No consulta a Keycloak en cada solicitud.
+  \item \textbf{Expiración}: el token de acceso dura 5 minutos.
+  \item \textbf{Emisor}: debe ser \texttt{http://localhost:8080/auth/realms/sgac} en la PoC, que es la dirección pública de Keycloak a través del gateway. El emisor es la dirección pública y el JWKS se descarga por la dirección interna, por eso se configuran por separado (\texttt{SGAC\_ISSUER\_EXTERNO} y \texttt{SGAC\_JWKS\_INTERNO}).
+\end{itemize}
+
+Si falta el token o falla alguna de las comprobaciones, responde 401 con la cabecera \texttt{WWW-Authenticate: Bearer}. El gateway no revisa roles: solo decide si quien llama está autenticado. El servicio comprueba el rol de la operación (en \texttt{realm\_access.roles}) y si el usuario es dueño del recurso, porque esa regla depende de sus datos. En la PoC, un estudiante que intenta crear una convocatoria pasa el gateway y Postulaciones le responde 403.
+
+\subsection{Límites de solicitudes}
+
+La cuota se aplica en memoria con Bucket4j, en un filtro global que se ejecuta después de la autenticación. El \texttt{RequestRateLimiter} de Spring Cloud Gateway no se usa porque requiere Redis. La Tabla~\ref{tab:cuotas-gateway} resume las dos cuotas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cuotas del API Gateway}
+  \label{tab:cuotas-gateway}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Rutas & Clave & Cuota & Motivo \\
+    \midrule
+    \path{/api/**} & Usuario (\texttt{sub} del token) & 60 por minuto, ráfaga de 20 & 12 veces el uso de una postulación normal \\
+    \addlinespace
+    \path{/auth/**} & Dirección IP & 120 por minuto, ráfaga de 30 & Aún no hay token; varios estudiantes del campus pueden salir por la misma IP \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La cifra de 60 sale del uso esperado. Una postulación desde la web hace unas 10 llamadas al API (listado de convocatorias, detalle, envío y consultas de estado) en unos 2 minutos, es decir, unas 5 por minuto. Con 60 por minuto, un usuario legítimo no alcanza el límite, y un cliente que repite solicitudes en bucle queda frenado en una por segundo. Con los 100 usuarios simultáneos de RNF-02, el gateway deja pasar como máximo $100 \times 60 / 60 = 100$ solicitudes por segundo, frente a unas 8 por segundo de uso esperado ($100 \times 5 / 60$). La PE-U2 debe confirmar que Postulaciones sostiene ese máximo; si no lo sostiene, se baja la cuota.
+
+Al agotarse la cuota, el gateway responde 429 con la cabecera \texttt{Retry-After}, que indica cuántos segundos esperar. La cuenta vive en la memoria del gateway, así que solo es exacta con una instancia. Por eso ADR-006 fija una sola instancia con reinicio automático; escalar el gateway exige mover la cuota a Redis con un ADR nuevo. Los intentos de contraseña de una misma cuenta no dependen de esta cuota: Keycloak bloquea la cuenta por un tiempo tras 5 fallos.
+
+\subsection{Comportamiento ante un servicio caído}
+
+Cada servicio tiene su propio disyuntor (Resilience4j), así que un servicio caído no afecta las rutas de los demás. La configuración es la misma para todos:
+
+\begin{itemize}
+  \item \textbf{Espera máxima de 3 s} por solicitud. La conexión se abandona a los 500 ms y la resolución del nombre del contenedor, también a los 500 ms. Este último límite se agregó porque el DNS de Docker tardaba unos 4 s en responder por un contenedor detenido, y la solicitud superaba los 3 s.
+  \item \textbf{Respuesta 503} en \texttt{problem+json} cuando el servicio no responde a tiempo o el disyuntor está abierto. El cliente recibe un error claro en lugar de quedarse esperando.
+  \item \textbf{Apertura del disyuntor}: si en las últimas 10 llamadas (con un mínimo de 5) fallan la mitad o más, el disyuntor se abre durante 30 s. En ese lapso responde 503 sin llamar al servicio. Luego deja pasar 2 llamadas de prueba y se cierra si salen bien.
+  \item \textbf{Reintentos}: solo los GET se reintentan, hasta 2 veces, con esperas de 100 a 400 ms. Un POST o un PUT no se reintenta, para no registrar dos veces la misma postulación.
+\end{itemize}
+
+En la PoC con los ocho contenedores, al detener Notificaciones el gateway respondió 503 en 1,86 s; con el disyuntor ya abierto, la respuesta tarda unos 20 ms. Durante ese tiempo, las rutas de Postulaciones siguieron respondiendo y el evento de una postulación nueva quedó en la cola hasta que Notificaciones volvió. Con Keycloak detenido, un token vigente siguió obteniendo 200, porque las claves estaban en caché; solo el inicio de sesión respondió 503. Tras recuperar un servicio, el disyuntor puede tardar hasta 30 s en dejarlo pasar de nuevo.
+
+\subsection{Implementado y diseñado}
+
+La Tabla~\ref{tab:gateway-evidencias} separa lo que funciona en la PoC de lo que está diseñado para la Semana 7, con la evidencia de cada parte.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.46\linewidth}@{}}
+\caption{Estado y evidencia de cada función del gateway}\label{tab:gateway-evidencias}\\
+\toprule
+Función & Estado & Evidencia \\
+\midrule
+\endfirsthead
+\toprule
+Función & Estado & Evidencia \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Validación del JWT y 401 sin token & Implementado & \path{SeguridadGateway.java}; pruebas de 401 sin token y con token mal formado en \path{GatewayTests.java}; captura \path{e2-04-gateway-sin-token.png} \\ \addlinespace
+403 en rutas no declaradas & Implementado & Prueba de ruta no declarada con token válido \\ \addlinespace
+Cuota con 429 y \texttt{Retry-After} & Implementado & \path{LimiteSolicitudes.java}; prueba de cuota agotada \\ \addlinespace
+Disyuntor, espera de 3 s y 503 & Implementado & \path{Resiliencia.java}; prueba de servicio caído, que exige el 503 en menos de 3,5 s \\ \addlinespace
+Rutas de Postulaciones, Notificaciones y Keycloak & Implementado & \path{application.yml}; verificaciones con Docker del 4 y 5 de diciembre en \path{gateway/README.md} \\ \addlinespace
+CORS para el cliente web & Configurado & Origen \texttt{http://localhost:4200}; se prueba cuando exista el cliente Angular \\ \addlinespace
+Rutas de Evaluación y Seguimiento & Diseñado & Tabla~\ref{tab:rutas-gateway}; Semana 7 \\ \addlinespace
+TLS en la entrada (RNF-08) & Diseñado & ADR-006; la PoC usa HTTP en la máquina local \\ \addlinespace
+Cliente móvil & Diseñado & ADR-006; consume las mismas rutas \\
+\end{longtable}
+\endgroup
+
+Las seis pruebas de \path{GatewayTests.java} no necesitan Docker ni Keycloak: usan tokens simulados y direcciones que no existen. Se ejecutan con \texttt{./mvnw test} dentro de \path{gateway/}.
