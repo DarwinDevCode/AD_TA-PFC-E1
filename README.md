@@ -20,6 +20,10 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 
 **Video de E2, segmento de Darwin (arquitectura, gateway y seguridad):** https://drive.google.com/drive/folders/1sWeevrS-NrZjbAixSOOvTCiZcxwlqkiK?usp=sharing
 
+**Video de E2, segmento de Luis (OpenAPI, comunicación asincrónica, Notificaciones y documentación):** https://drive.google.com/drive/folders/14Ol2AoI1JxpzlMOq9TtVqTbhvq7qu-mj?usp=sharing
+
+El video grupal de E2 está pendiente de consolidación; estos enlaces corresponden a segmentos individuales.
+
 ## Aportes de Melanie Muñoz Vera a E1
 
 - **Desarrollo:** implementó el [servicio A de elegibilidad](src/servicio-a-elegibilidad/README.md) y el SGA simulado de solo lectura. Preparó los [14 casos de elegibilidad](src/pruebas/casos-servicio-a.md) según el contrato OpenAPI y verificó la comunicación con el servicio B de postulaciones.
