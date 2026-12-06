@@ -1,0 +1,50 @@
+\section{Resiliencia de la PoC}
+\label{sec:resiliencia-e2}
+
+Una falla de mensajería puede retrasar un aviso sin impedir el registro de
+una postulación. Una falla del almacenamiento de Postulaciones, en cambio,
+impide confirmar el envío. La respuesta de alta se emite después de
+persistir la postulación, su historial y el evento pendiente en una sola
+transacción.
+
+\subsection{Interacciones sincrónicas}
+
+\begin{description}
+  \item[Gateway a servicios.] El Gateway aplica un límite de 3 segundos por ruta y devuelve 503 en \path{application/problem+json}. Darwin registró un 503 en 1,86 segundos con Notificaciones detenido.
+    Las escrituras deben evitar reintentos automáticos sin una garantía de
+    idempotencia.
+  \item[Postulaciones a Elegibilidad (I-05).] E1 documenta una espera de
+    3 segundos y revalidación cada 60 segundos. En la PoC de E2, la solicitud
+    se guarda como \texttt{ENVIADA} y la validación como \texttt{PENDIENTE}.
+    La consulta a Elegibilidad y su disyuntor se integrarán en la Semana 7.
+  \item[Evaluación a Postulaciones (I-07).] El diseño mantiene pendiente
+    la publicación si no se pueden recuperar las postulaciones validadas.
+    Los tiempos de espera y la respuesta se definirán con el contrato de I-07.
+  \item[Validación de JWT.] El emisor externo y la URL interna de JWKS son
+    parámetros distintos. La prueba de integración deberá cubrir un token
+    válido, un emisor incorrecto y una interrupción de Keycloak con y sin
+    claves en caché. Si no se puede verificar el token, se rechaza la
+    solicitud.
+\end{description}
+
+El impacto de reintentos y disyuntores depende de la carga y de la frecuencia
+de fallas. Los umbrales del Gateway deberán cotejarse con ensayos del SGAC
+\cite{aderaldo2025resiliency}.
+
+\subsection{Interacciones asincrónicas}
+
+Postulaciones revisa el outbox cada dos segundos. Si el broker rechaza la
+publicación, el mensaje no se puede enrutar o la confirmación no llega a
+tiempo, se incrementa el contador y el evento puede reintentarse pasados
+cinco segundos. El mensaje conserva el mismo identificador en cada envío.
+El publicador procesa un evento por ciclo. Con 100 eventos pendientes,
+solo la cadencia de dos segundos supone unos 200 segundos, más el tiempo
+de cada publicación. Es una limitación del diseño actual de la PoC.
+El consumidor de Notificaciones deduplica por identificador y hace tres
+intentos, con esperas de uno y dos segundos. Darwin verificó que un evento
+repetido no creó otro aviso y que el mensaje rechazado llegó a la cola de
+descartes.
+
+La prueba de Postulaciones detuvo RabbitMQ, verificó que el alta siguió
+respondiendo con 201 y comprobó que la cola de prueba recibió el evento
+pendiente tras recuperar el broker.
