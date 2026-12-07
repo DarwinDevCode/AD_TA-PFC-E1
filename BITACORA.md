@@ -15,10 +15,22 @@ Solo se registran hechos confirmados. Los campos sin verificar quedan como **PEN
 ## Sesión del 19-11-2026
 
 - **Fecha:** 19-11-2026.
-- **Integrantes presentes:** PENDIENTE DE DEFINIR.
-- **Medio:** PENDIENTE DE DEFINIR.
-- **Decisiones tomadas:** PENDIENTE DE DEFINIR.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL, MUÑOZ VERA MELANIE MICHELLE y QUINTERO RICO LUIS DAVID.
+- **Medio:** Discord.
+- **Decisiones tomadas:** Se fijaron las reglas de trabajo del repositorio: una rama por issue, commits con el formato `tipo(alcance): descripcion` e integración mediante pull request con plantilla. Se acordaron la estructura de carpetas, el índice y la plantilla de los ADR, las convenciones de los diagramas C4 en draw.io y los criterios para las fotos de las sesiones de diseño.
 - **Problemas resueltos:** PENDIENTE DE DEFINIR.
+
+> **Nota:** Los datos de esta sesión se completaron el 06-12-2026 con la confirmación de Darwin. Las decisiones coinciden con los commits de ese día (`d819b5f` a `7e815bb` de Darwin y `1eb39b9`, `6acb89a` y `d7e8a12` de Melanie, integrados con la PR #2).
+
+## Entrevista de levantamiento — 21-11-2026
+
+- **Fecha:** 21-11-2026.
+- **Integrantes presentes:** MUÑOZ VERA MELANIE MICHELLE y SANCHEZ VERA DARWIN JOEL, con KHRIZ ALEXANDER CORONEL GOMEZ (Ayudante de Cátedra) como entrevistado. QUINTERO RICO LUIS DAVID figura en el acta como responsable de documentación.
+- **Medio:** Discord.
+- **Decisiones tomadas:** Se tomaron como escenarios iniciales de diseño 350 postulaciones por convocatoria y pruebas con 50 y 100 usuarios simultáneos, sin respaldo estadístico institucional.
+- **Problemas resueltos:** PENDIENTE DE DEFINIR.
+
+> **Nota:** Entrada tomada del acta `evidencias/levantamiento/acta-entrevista-2026-11-21.md`.
 
 ## Avance individual de documentación — 22-11-2026
 
@@ -30,6 +42,48 @@ Solo se registran hechos confirmados. Los campos sin verificar quedan como **PEN
 
 > **Nota:** Esta entrada registra avances documentales individuales; no acredita por sí sola una reunión del equipo, la aprobación del entrevistado ni la integración de todos los borradores en `main`.
 
+## Sesión H0 — 02-12-2026
+
+- **Fecha:** 02-12-2026.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL, MUÑOZ VERA MELANIE MICHELLE y QUINTERO RICO LUIS DAVID.
+- **Medio:** Discord.
+- **Decisiones tomadas:** Se revisó la propuesta técnica común de E2, basada en el diseño de FORM-TL-02: cinco servicios por capacidad con base de datos propia, Elegibilidad sin exposición en el gateway, Keycloak como emisor de los JWT, errores en formato RFC 9457 y el evento `postulacion.estado-cambiado`. Se repartieron las tareas de E2 por rol.
+- **Problemas resueltos:** PENDIENTE DE DEFINIR.
+
+> **Nota:** El acuerdo técnico quedó escrito y cerrado el 04-12-2026 (`docs/acuerdos/acuerdo-tecnico-e2.md`). Darwin dibujó el bosquejo a mano el 05-12-2026 a partir de lo acordado (`evidencias/sesiones-diseno/`).
+
+## Sesión H1 — 03-12-2026
+
+- **Fecha:** 03-12-2026.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL, MUÑOZ VERA MELANIE MICHELLE y QUINTERO RICO LUIS DAVID.
+- **Medio:** Discord.
+- **Decisiones tomadas:** Se tomó como base el contrato provisional de las operaciones de la PoC y el esquema del evento, que Luis subió ese día. Se acordó que el emisor externo y la URL interna de JWKS de Keycloak se fijarían en el acuerdo técnico.
+- **Problemas resueltos:** PENDIENTE DE DEFINIR.
+
+## Sesión H2 — 04-12-2026
+
+- **Fecha:** 04-12-2026.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL, MUÑOZ VERA MELANIE MICHELLE y QUINTERO RICO LUIS DAVID.
+- **Medio:** Discord.
+- **Decisiones tomadas:** Se revisó la infraestructura en Compose: un contenedor de PostgreSQL por servicio en redes internas, RabbitMQ y el gateway como único puerto publicado. Quedaron fijadas en el acuerdo técnico las versiones (Spring Boot 3.5.9, Spring Cloud 2025.0.3, PostgreSQL 17.7, RabbitMQ 4.2.2 y Keycloak 26.8.2), el emisor `http://localhost:8080/auth/realms/sgac` y la respuesta a las cuatro observaciones de la revisión de FORM-TL-02.
+- **Problemas resueltos:** PENDIENTE DE DEFINIR.
+
+## Avance individual de E2 (Darwin) — 04-12-2026
+
+- **Fecha:** 04-12-2026.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL (trabajo individual; no fue una sesión grupal).
+- **Medio:** Trabajo individual con el repositorio, Docker y GitHub.
+- **Decisiones tomadas:** Se publicó el acuerdo técnico y se implementaron el realm `sgac` de Keycloak con sus roles y usuarios de prueba y el API Gateway con validación del JWT, cuota de solicitudes, disyuntor y seis pruebas. Se agregaron ADR-003, ADR-006 y ADR-007, el C4 de nivel 3 y las secciones 11, 17, 18, 19, 22 y 26 (commits `dc33567` a `b67f128`).
+- **Problemas resueltos:** Las claves de los usuarios de prueba se leen de una variable de entorno al importar el realm, de modo que el repositorio no contiene ninguna contraseña.
+
+## Avance individual de E2 (Darwin) — 05-12-2026
+
+- **Fecha:** 05-12-2026.
+- **Integrantes presentes:** SANCHEZ VERA DARWIN JOEL (trabajo individual; no fue una sesión grupal).
+- **Medio:** Trabajo individual con el repositorio, Docker y GitHub.
+- **Decisiones tomadas:** Se verificó la PoC con ocho contenedores a través del gateway: 401 sin token, 200 con token, 403 por rol, aviso recibido por Notificaciones, evento duplicado sin segundo aviso, DLQ y 503 con un servicio detenido (`b961d3d`). Se tomaron las capturas e2-04 y e2-06 y se subió el bosquejo de H0. Se agregaron la tabla de aportes de E2 y el párrafo de IA de Darwin. Se integró la PR #79, que cerró los issues #70 a #78, y se aprobaron las PR #64, #65 y #66.
+- **Problemas resueltos:** A partir de la revisión de Luis en la PR #79 se limitaron los reintentos del gateway a 502, 503 y 504 y se corrigió el volumen de una referencia (`f713057`).
+
 ## Avance individual de E2 — 06-12-2026
 
 - **Fecha:** 06-12-2026.
@@ -38,4 +92,4 @@ Solo se registran hechos confirmados. Los campos sin verificar quedan como **PEN
 - **Decisiones tomadas:** Validar el contrato OpenAPI ampliado, ejecutar la PoC y registrar evidencias individuales de la consulta de Notificaciones. Se grabó el segmento individual y se registraron las dos capturas en el PR #82.
 - **Problemas resueltos:** Tras actualizar el sistema y reiniciar Docker, se levantaron ocho contenedores saludables. Se validó el contrato con openapi-spec-validator y se ejecutó el script de aceptación. Se renovó el JWT para consultar avisos y se observó el estado ENVIADO_SIMULADO.
 
-Las sesiones H0, H1 y H2 y su asistencia quedan pendientes de confirmación por los integrantes; no se inventan entradas retrospectivas.
+Las entradas de H0, H1 y H2 se registraron el 06-12-2026, después de las sesiones, con la confirmación de Darwin. Melanie y Luis deben confirmar su asistencia y las decisiones anotadas.
