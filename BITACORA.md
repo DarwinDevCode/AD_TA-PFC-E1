@@ -29,3 +29,13 @@ Solo se registran hechos confirmados. Los campos sin verificar quedan como **PEN
 - **Problemas resueltos:** Se estableció una estructura común para compilar el informe y se prepararon versiones Markdown, LaTeX y PDF del acta, con espacio de firma en blanco y sin atribuir respuestas no verificadas al entrevistado.
 
 > **Nota:** Esta entrada registra avances documentales individuales; no acredita por sí sola una reunión del equipo, la aprobación del entrevistado ni la integración de todos los borradores en `main`.
+
+## Avance individual de E2 — 06-12-2026
+
+- **Fecha:** 06-12-2026.
+- **Integrantes presentes:** Trabajo individual del responsable de documentación; no constituye sesión grupal.
+- **Medio:** CachyOS, terminal, Docker Compose y GitHub.
+- **Decisiones tomadas:** Validar el contrato OpenAPI ampliado, ejecutar la PoC y registrar evidencias individuales de la consulta de Notificaciones. Se grabó el segmento individual y se registraron las dos capturas en el PR #82.
+- **Problemas resueltos:** Tras actualizar el sistema y reiniciar Docker, se levantaron ocho contenedores saludables. Se validó el contrato con openapi-spec-validator y se ejecutó el script de aceptación. Se renovó el JWT para consultar avisos y se observó el estado ENVIADO_SIMULADO.
+
+Las sesiones H0, H1 y H2 y su asistencia quedan pendientes de confirmación por los integrantes; no se inventan entradas retrospectivas.

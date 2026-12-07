@@ -8,12 +8,12 @@ quedan cubiertos; las operaciones de la Semana 7 todavía no acreditan
 implementación.
 
 \subsection{Convenciones}
-Los recursos usan nombres en plural, rutas bajo \path{/api/v1}, JSON en
+Las reglas de diseño uniforme favorecen una interfaz más comprensible, aunque su efecto depende de la regla y del contexto~\cite{bogner2023rest}. Los recursos usan nombres en plural, rutas bajo \path{/api/v1}, JSON en
 camelCase y fechas ISO 8601 en UTC. Las creaciones devuelven 201 y la
 cabecera \texttt{Location}. Los listados usan \texttt{page} desde cero y
 \texttt{size} con valor por defecto 20 y máximo 100. La respuesta contiene
 contenido, pagina, tamano, totalElementos y totalPaginas.
-Los errores usan \path{application/problem+json} con type, title, status,
+Los errores siguen RFC 9457~\cite{nottingham2023problem} y usan \path{application/problem+json} con type, title, status,
 detail e instance; las validaciones pueden incluir errores.
 
 El gateway y los servicios verifican el JWT emitido por Keycloak. La
@@ -44,7 +44,4 @@ certificados.
 \subsection{Validación y conformidad}
 La guía \path{api/README.md} contiene los comandos de validación.
 La revisión estructural del borrador comprobó identificadores únicos,
-referencias locales y cobertura de requisitos. Quedan pendientes la
-validación formal de la versión ampliada, Swagger Editor y la conformidad
-M-12 con las respuestas reales. La captura e2-02 debe obtenerse desde
-una copia identificable del contrato validado.
+referencias locales y cobertura de requisitos. El 6 de diciembre se validó la versión ampliada 0.2.0 con openapi-spec-validator en CachyOS y se obtuvo OK. La captura e2-02 se incorpora en la sección de evidencias. Quedan pendientes la comprobación con Swagger Editor y la conformidad final M-12 con las respuestas reales.

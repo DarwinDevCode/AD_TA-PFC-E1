@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{mathptmx,booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\begin{document}
+\begin{center}
+{\large\bfseries GA-TL-04 -- Diseño y documentación del API REST}\\[3pt]
+Sistema de Gestión de Ayudantías de Cátedra (SGAC)\\
+Quintero Rico Luis David -- 5 de diciembre de 2026
+\end{center}
+\section{Decisiones de diseño}
+El contrato OpenAPI 3.0.3 documenta el servicio de Postulaciones. Conserva cuatro operaciones de la PoC de E2 y propone un listado paginado de postulaciones propias. Uso los recursos \texttt{convocatorias} y \texttt{postulaciones} en plural, con el prefijo \texttt{/api/v1} para identificar la versión del API. Los métodos GET consultan datos y POST registra recursos. Los identificadores UUID permiten consultar una postulación específica.
+
+Los listados utilizan \texttt{page} desde cero y \texttt{size} entre 1 y 100, con 20 registros por defecto. El JWT Bearer identifica al usuario y permite restringir las operaciones por rol y titularidad. Los ejemplos contienen datos sintéticos; no representan registros institucionales.
+
+Los códigos 200 y 201 distinguen consultas y creaciones; 400 indica una solicitud inválida, 401 ausencia de autenticación, 403 falta de permisos, 404 un recurso inexistente, 409 una postulación duplicada, 422 un plazo cerrado, 429 una cuota excedida, 500 un fallo interno y 503 indisponibilidad. Uso 200 con una lista vacía en lugar de 404 y 201 en las creaciones. El formato común \texttt{application/problem+json} contiene \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, conforme al enfoque de RFC 9457.
+
+\section{Trazabilidad de requisitos}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{.47\linewidth}p{.12\linewidth}X@{}}
+\toprule
+\textbf{Método y ruta} & \textbf{RF} & \textbf{Operación}\\
+\midrule
+GET \texttt{/api/v1/convocatorias} & RF-01 & Consultar convocatorias.\\
+POST \texttt{/api/v1/convocatorias} & RF-01 & Publicar convocatoria.\\
+POST \texttt{/api/v1/postulaciones} & RF-02 & Enviar solicitud.\\
+GET \texttt{/api/v1/postulaciones} & RF-05 & Listar solicitudes propias.\\
+GET \texttt{/api/v1/postulaciones/}\newline\texttt{\{postulacionId\}} & RF-05 & Consultar estado individual.\\
+\bottomrule
+\end{tabularx}}
+
+\section{Validación y aportes}
+Importé el contrato en Swagger Editor y comprobé que se visualizan las cinco operaciones y los esquemas sin errores visibles. En Postman importé el mismo contrato, configuré las variables \texttt{baseUrl} y \texttt{token}, revisé los ejemplos y exporté la colección y el entorno. Las capturas muestran la documentación y los ejemplos guardados, no una ejecución real del servidor.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{.36\linewidth}X@{}}
+\toprule\textbf{Integrante} & \textbf{Aporte registrado}\\\midrule
+Luis David Quintero Rico & Validación en Swagger, configuración y exportación de Postman, evidencias de la entrega individual.\\
+Melanie Michelle Muñoz Vera & Organización de carpetas del taller y contrato individual propio.\\
+Darwin Joel Sánchez Vera & Aporte a este taller no verificado.\\\bottomrule
+\end{tabularx}}
+
+\section{Declaración de uso de IA}
+Utilicé ChatGPT como apoyo en la preparación del contrato y la documentación, así como para orientar la revisión de los archivos. Realicé personalmente la validación visual en Swagger y la configuración y exportación de Postman.
+\end{document}

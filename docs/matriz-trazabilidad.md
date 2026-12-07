@@ -1,5 +1,7 @@
 # Matriz de trazabilidad del SGAC
 
+La evolución de los requisitos y la cobertura de la PoC se revisan en la [matriz de trazabilidad de E2](secciones/25-matriz-trazabilidad-e2.tex).
+
 Matriz preliminar de TA-PFC-E1. Los RF se identifican con la numeración de la planificación del equipo mientras la [sección de requisitos funcionales](secciones/05-requisitos-funcionales.tex) se completa con el acta. Los [RNF](secciones/06-requisitos-no-funcionales.tex) conservan sus cifras provisionales. Los ADR-001 y ADR-002 están aceptados. ADR-001 separa los servicios por capacidad y asigna un dueño a cada dato. ADR-002 define REST para I-02 a I-07 y mensajería asíncrona para I-08 a I-13, con RabbitMQ como intermediario desde E2. El esqueleto de E1 usa REST en I-05 e I-06.
 
 Las interacciones I-01 a I-13 corresponden al [C4 de contenedores](secciones/08-arquitectura-c4.tex) y al [modelo de comunicación](secciones/09-modelo-comunicacion.tex). CAP/PACELC se refiere a las decisiones por dato crítico de la [sección de análisis](secciones/10-analisis-cap-pacelc.tex). Los RNF marcados con asterisco son vínculos propuestos para revisión.

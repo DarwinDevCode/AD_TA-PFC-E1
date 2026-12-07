@@ -5,7 +5,7 @@ La decisión ADR-004 mantiene REST para consultas y registros inmediatos,
 y RabbitMQ para avisos posteriores. Frente a Kafka, el diseño prioriza
 colas dirigidas a consumidores, no necesita reproducción masiva de un
 log de eventos y evita introducir otra plataforma en la PoC local.
-No se trata de una comparación experimental de rendimiento.
+La comparación de tecnologías de comunicación de Kazanavičius y Mažeika~\cite{kazanavicius2023communication} aporta criterios de selección según el caso de uso. No se trata de una comparación experimental de rendimiento del SGAC.
 
 \subsection{Eventos del diseño}
 \begin{itemize}
@@ -50,5 +50,4 @@ y \path{notificaciones.avisos.dlq}.
 El registro de integración del equipo describe pruebas de recepción,
 deduplicación y descarte. Deben repetirse sobre la versión final y
 comprobar que la consulta autenticada devuelve solo avisos propios.
-La captura e2-05 mostrará el aviso real vinculado a la postulación.
-No se afirma una nueva ejecución de Docker ni una medición de latencia.
+El 6 de diciembre se repitió la PoC en CachyOS: el script de aceptación confirmó los códigos 401, 200, 201, 404, 409 y 422 y se consultó el aviso vinculado a la postulación, con estado ENVIADO\_SIMULADO. La captura e2-05 respalda esa consulta. No se atribuyen a esta prueba mediciones de latencia ni una nueva prueba de duplicados del consumidor.

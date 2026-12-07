@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\title{GA-TL-04 | Contrato REST del microservicio de Postulaciones}
+\author{Melanie Michelle Muñoz Vera}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Justificación de decisiones de diseño}
+
+En el Sistema de Gestión de Ayudantías de Cátedra (SGAC), el microservicio de
+Postulaciones registra las solicitudes estudiantiles, conserva sus anexos y
+permite consultar su estado. El contrato OpenAPI 3.0.3 toma como base el alta
+y la consulta individual de E2. El listado propio, la subsanación de anexos
+y el retiro lógico se proponen para el taller.
+
+\texttt{postulaciones} identifica la colección en plural y minúsculas.
+El prefijo \texttt{/api/v1} permite incorporar cambios incompatibles en una
+versión posterior. Los identificadores UUID distinguen cada solicitud.
+El listado ordena por fecha de registro descendente e identificador
+ascendente para resolver empates. Usa \texttt{page} con base cero y
+\texttt{size} entre 1 y 100. La respuesta incluye página, tamaño y totales
+de páginas y elementos. Todas las operaciones requieren un JWT Bearer.
+
+\texttt{POST} devuelve \texttt{201} con \texttt{Location} al registrar la
+solicitud. \texttt{GET} y \texttt{PATCH} devuelven \texttt{200} con los datos
+consultados o actualizados. \texttt{DELETE} también devuelve \texttt{200}
+con el estado \texttt{RETIRADA}. El retiro conserva el historial para
+auditoría y excluye la solicitud del concurso. Los códigos \texttt{400},
+\texttt{401}, \texttt{403}, \texttt{404}, \texttt{409} y \texttt{500}
+identifican, respectivamente, entradas inválidas, falta de autenticación,
+permisos insuficientes, recursos inexistentes, conflictos de negocio y
+fallos internos. Todos reutilizan \texttt{ErrorResponse} con fecha y hora,
+código HTTP, etiqueta, mensaje y ruta.
+
+\section{Trazabilidad}
+
+{\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.47\linewidth}
+                    >{\raggedright\arraybackslash}p{.48\linewidth}@{}}
+\toprule
+\textbf{Método y ruta} & \textbf{Requisito atendido} \\
+\midrule
+\texttt{GET /api/v1/postulaciones} &
+RF-05. Listar solicitudes propias y sus estados. \\
+\texttt{POST /api/v1/postulaciones} &
+RF-02. Enviar la solicitud y registrar sus anexos. \\
+\texttt{GET /api/v1/postulaciones/\{id\}} &
+RF-05 y RF-04. Consultar el estado y ver las observaciones. \\
+\texttt{PATCH /api/v1/postulaciones/\{id\}} &
+RF-04. Entregar correcciones a los anexos observados. \\
+\texttt{DELETE /api/v1/postulaciones/\{id\}} &
+RF-02, extensión propuesta. Retirar la solicitud del concurso. \\
+\bottomrule
+\end{tabular}\par
+}
+
+\section{Declaración de uso de Inteligencia Artificial}
+
+Apoyo de IA generativa (Codex, GPT-6) en OpenAPI, ejemplos y revisión de redacción.
+
+\end{document}

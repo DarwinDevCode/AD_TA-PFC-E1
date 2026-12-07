@@ -2,7 +2,7 @@
 \section{Declaración de uso de inteligencia artificial}
 \label{sec:declaracion-ia}
 
-\subsection{Uso común del equipo}
+\subsection{Uso en TA-PFC-E1}
 \textbf{Herramienta.} Claude, de Anthropic, con el modelo Claude Opus 5.5, utilizado a través de claude.ai y de Claude Code.
 
 \textbf{Finalidad.} La herramienta se utilizó como apoyo para:
@@ -15,18 +15,19 @@
 
 \textbf{Verificación.} El equipo comprobó el resultado de forma independiente: el documento se compiló sin errores ni referencias indefinidas; las pruebas de los servicios se ejecutaron con pytest; los contratos se validaron como especificaciones OpenAPI; cada DOI se resolvió en doi.org y se cotejó con Crossref; y las afirmaciones se contrastaron con el acta de la entrevista, el análisis de requisitos previo y los archivos del repositorio. Las decisiones de arquitectura, los datos del levantamiento y los resultados de las pruebas son responsabilidad del equipo y no fueron generados por la herramienta.
 
-\subsection{Uso individual adicional}
-Cada integrante declara a continuación el uso que haya sido distinto del indicado en el apartado común.
-
-\subsubsection*{SÁNCHEZ VERA DARWIN JOEL}
-\vspace{2cm}
-
 \subsubsection*{MUÑOZ VERA MELANIE MICHELLE}
-Usé Codex de OpenAI como apoyo en la documentación, el desarrollo y las pruebas de E1.
-
+Se utilizó Codex (OpenAI) como apoyo en la documentación, el desarrollo y las pruebas de E1.
 \subsubsection*{QUINTERO RICO LUIS DAVID}
 Se utilizó ChatGPT (OpenAI, modelo GPT-6) como apoyo para organizar borradores de documentación, proponer la redacción de contexto, objetivos e historias de usuario, revisar la consistencia del formato LaTeX y localizar referencias bibliográficas. La estructura se contrastó con el enunciado de TA-PFC-E1, el antecedente institucional y los archivos del repositorio; los datos bibliográficos se cotejaron con sus páginas editoriales. La herramienta no se usó para generar respuestas de la entrevista ni la conformidad del entrevistado.
 
-% Borrador individual E2: conciliar con la sección de integración sin sustituir declaraciones ajenas.
-\subsection{Uso individual en TA-PFC-E2: QUINTERO RICO LUIS DAVID}
-Utilicé ChatGPT (OpenAI) para generar y revisar borradores del contrato REST, el esquema de eventos, el servicio de Notificaciones, el ADR-004, las secciones 20 y 21 y la carátula del SGA. La herramienta también preparó y publicó cambios mediante mi cuenta de GitHub. Se realizaron comprobaciones estáticas de referencias, cobertura de requisitos y consistencia con el acuerdo técnico. La validación formal del contrato, la compilación final y mis evidencias de ejecución quedan pendientes de confirmación personal. Los resultados registrados por otros integrantes no se presentan como pruebas propias. Esta declaración es un borrador pendiente de mi revisión y conformidad.
+\subsection{Uso en TA-PFC-E2}
+Las propuestas generadas con IA se revisaron antes de su adopción. Las decisiones del equipo se registraron en el acuerdo técnico (\path{docs/acuerdos/acuerdo-tecnico-e2.md}) y en los ADR. Se comprobó la implementación con pruebas automatizadas y la ejecución de la PoC en Docker. La compilación y el registro bibliográfico de la versión definitiva deben completarse antes del cierre.
+
+\subsubsection*{SÁNCHEZ VERA DARWIN JOEL}
+Se utilizó Claude (Anthropic), mediante Claude Code, como herramienta de apoyo para consultas técnicas, revisión de propuestas y orientación en aspectos puntuales de documentación e implementación. También se empleó para explorar alternativas de solución y resolver dudas durante el desarrollo del proyecto.
+
+\subsubsection*{MUÑOZ VERA MELANIE MICHELLE}
+Se utilizó Codex (OpenAI, GPT-6) como apoyo en documentación, integración y pruebas de E2.
+
+\subsubsection*{QUINTERO RICO LUIS DAVID}
+Utilicé ChatGPT (OpenAI, GPT-6.2) como apoyo para preparar y revisar el contrato REST, el esquema de eventos, el código de Notificaciones, el ADR-004, las secciones del informe y la carátula. También lo utilicé para preparar cambios y publicarlos mediante mi cuenta de GitHub. Comprobé el contrato con el validador de OpenAPI y ejecuté la PoC en CachyOS: los ocho contenedores estuvieron saludables y la consulta de avisos devolvió el estado ENVIADO\_SIMULADO. Las capturas y la grabación individual son de mi ejecución. La compilación final, la revisión bibliográfica completa y la conformidad de los aportes se verifican por separado. No atribuyo a mis pruebas los resultados obtenidos por otros integrantes.

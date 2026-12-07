@@ -1,0 +1,34 @@
+server:
+  port: 8081
+spring:
+  datasource:
+    url: "${BD_POSTULACIONES_URL}"
+    username: "${BD_POSTULACIONES_USUARIO}"
+    password: "${BD_POSTULACIONES_CLAVE}"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: "${SGAC_ISSUER_EXTERNO}"
+          jwk-set-uri: "${SGAC_JWKS_INTERNO}"
+  rabbitmq:
+    host: "${RABBITMQ_HOST}"
+    username: "${RABBITMQ_USUARIO}"
+    password: "${RABBITMQ_CLAVE}"
+    connection-timeout: 3s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    rabbit:
+      enabled: false
