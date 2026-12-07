@@ -14,11 +14,14 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 | MUÑOZ VERA MELANIE MICHELLE | Líder de Desarrollo y Responsable de Calidad (dos roles) |
 | QUINTERO RICO LUIS DAVID | Responsable de Documentación |
 
-**Periodo académico:** PENDIENTE DE DEFINIR. Confirmación institucional de los roles: PENDIENTE DE DEFINIR.
+**Video grupal de E2:**  
+https://drive.google.com/file/d/1qO4xdAPs5zU-4PwMlTky9RppVdk3CtRT/view?usp=sharing
 
-**Link del video:** https://drive.google.com/drive/folders/1cz2WF7eTlp2MVnRtzyxq3t1MDS0v-Pkc?usp=drive_link
-
-**Video de E2, segmento de Darwin (arquitectura, gateway y seguridad):** https://drive.google.com/drive/folders/1sWeevrS-NrZjbAixSOOvTCiZcxwlqkiK?usp=sharing
+**Evidencias de E2:**
+- [H0: bosquejo de la arquitectura y sesión grupal](evidencias/capturas/h0-bosquejo.png).
+- [H2: validación de OpenAPI, notificación recibida e infraestructura activa](evidencias/capturas/h2-validaciones.jpeg).
+- [OpenAPI validado](evidencias/capturas/e2-02-openapi-validado.png).
+- [Notificación recibida](evidencias/capturas/e2-05-notificacion-recibida.png).
 
 ## Aportes de Melanie Muñoz Vera a E1
 
@@ -186,4 +189,3 @@ Antes de entregar E1, verificar la evidencia del levantamiento con el consentimi
 - [Decisiones de arquitectura](docs/adr/).
 - [Documento LaTeX](docs/main.tex).
 - [Trabajo de levantamiento](evidencias/levantamiento/): la conformidad de la entrevista debe acreditarse antes de declararlo validado.
-- **Tablero GitHub Projects:** PENDIENTE DE DEFINIR.
