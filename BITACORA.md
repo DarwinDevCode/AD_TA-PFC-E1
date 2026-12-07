@@ -92,4 +92,28 @@ Solo se registran hechos confirmados. Los campos sin verificar quedan como **PEN
 - **Decisiones tomadas:** Validar el contrato OpenAPI ampliado, ejecutar la PoC y registrar evidencias individuales de la consulta de Notificaciones. Se grabó el segmento individual y se registraron las dos capturas en el PR #82.
 - **Problemas resueltos:** Tras actualizar el sistema y reiniciar Docker, se levantaron ocho contenedores saludables. Se validó el contrato con openapi-spec-validator y se ejecutó el script de aceptación. Se renovó el JWT para consultar avisos y se observó el estado ENVIADO_SIMULADO.
 
-Las entradas de H0, H1 y H2 se registraron el 06-12-2026, después de las sesiones, con la confirmación de Darwin. Melanie y Luis deben confirmar su asistencia y las decisiones anotadas.
+Las entradas H0, H1 y H2 se documentan con la información de asistencia y decisiones aportada por Darwin. Los commits, el acuerdo técnico y los artefactos del repositorio permiten rastrear los resultados técnicos descritos, aunque no sustituyen un registro literal de cada intervención. No se atribuyen problemas adicionales cuando no existe constancia de ellos.
+
+## Avance individual de documentación (Luis) — 03-12-2026
+
+- **Fecha:** 03-12-2026.
+- **Integrantes:** QUINTERO RICO LUIS DAVID (trabajo individual).
+- **Medio:** Repositorio Git y GitHub.
+- **Trabajo realizado:** Se definió el esquema provisional del evento `postulacion.estado-cambiado`, limitado al alta de una postulación con estado ENVIADA y validación PENDIENTE. Se registró en el commit `2ff969a`.
+- **Resultado:** Se incorporó el contrato JSON inicial y su ejemplo sintético.
+
+## Avance individual de documentación (Luis) — 04-12-2026
+
+- **Fecha:** 04-12-2026.
+- **Integrantes:** QUINTERO RICO LUIS DAVID (trabajo individual).
+- **Medio:** Repositorio Git y GitHub.
+- **Trabajo realizado:** Se amplió la guía de contratos y validación, alineándola con el acuerdo técnico E2. Se desarrolló el ADR-004 y las secciones de comunicación REST y asincrónica.
+- **Resultado:** Quedaron documentados el esquema del evento, el flujo de publicación y consumo, las reglas de idempotencia y los límites de la PoC. Cambios registrados en los commits `608360c` y `4b62442`.
+
+## Avance individual de documentación (Luis) — 06-12-2026
+
+- **Fecha:** 06-12-2026.
+- **Integrantes:** QUINTERO RICO LUIS DAVID (trabajo individual).
+- **Medio:** CachyOS, terminal, Docker Compose y GitHub.
+- **Trabajo realizado:** Se validó OpenAPI con `openapi-spec-validator`, se ejecutó el script de aceptación de la PoC, se documentaron los resultados observados y se incorporaron las capturas individuales. Se preparó la integración del informe E2 y la declaración de uso de IA.
+- **Resultado:** Se registraron las respuestas HTTP observadas (401, 200, 201, 404, 409 y 422), la consulta de la notificación con estado `ENVIADO_SIMULADO` y la disponibilidad de ocho contenedores saludables. Los cambios documentales constan en los commits `5a2bfdf`, `39eb225` y `07ee4b5`.
