@@ -18,11 +18,9 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 
 **Link del video:** https://drive.google.com/drive/folders/1cz2WF7eTlp2MVnRtzyxq3t1MDS0v-Pkc?usp=drive_link
 
-**Video de E2, segmento de Darwin (arquitectura, gateway y seguridad):** https://drive.google.com/drive/folders/1sWeevrS-NrZjbAixSOOvTCiZcxwlqkiK?usp=sharing
+**Videos de E2 (defensa individual de cada integrante):** https://drive.google.com/drive/folders/14Ol2AoI1JxpzlMOq9TtVqTbhvq7qu-mj?usp=sharing
 
-**Video de E2, segmento de Luis (OpenAPI, comunicación asincrónica, Notificaciones y documentación):** https://drive.google.com/drive/folders/14Ol2AoI1JxpzlMOq9TtVqTbhvq7qu-mj?usp=sharing
-
-El video grupal de E2 está pendiente de consolidación; estos enlaces corresponden a segmentos individuales.
+El video grupal de E2 está pendiente de consolidación; la carpeta anterior reúne los segmentos individuales.
 
 ## Aportes de Melanie Muñoz Vera a E1
 
