@@ -14,8 +14,14 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 | MUÑOZ VERA MELANIE MICHELLE | Líder de Desarrollo y Responsable de Calidad (dos roles) |
 | QUINTERO RICO LUIS DAVID | Responsable de Documentación |
 
-**Video de E2:** 
+**Video grupal de E2:**  
 https://drive.google.com/file/d/1qO4xdAPs5zU-4PwMlTky9RppVdk3CtRT/view?usp=sharing
+
+**Evidencias de E2:**
+- [H0: bosquejo de la arquitectura y sesión grupal](evidencias/capturas/h0-bosquejo.png).
+- [H2: validación de OpenAPI, notificación recibida e infraestructura activa](evidencias/capturas/h2-validaciones.jpeg).
+- [OpenAPI validado](evidencias/capturas/e2-02-openapi-validado.png).
+- [Notificación recibida](evidencias/capturas/e2-05-notificacion-recibida.png).
 
 ## Aportes de Melanie Muñoz Vera a E1
 
