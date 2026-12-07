@@ -14,13 +14,8 @@ El SGAC es una propuesta para gestionar convocatorias, postulaciones, evaluació
 | MUÑOZ VERA MELANIE MICHELLE | Líder de Desarrollo y Responsable de Calidad (dos roles) |
 | QUINTERO RICO LUIS DAVID | Responsable de Documentación |
 
-**Periodo académico:** PENDIENTE DE DEFINIR. Confirmación institucional de los roles: PENDIENTE DE DEFINIR.
-
-**Link del video:** https://drive.google.com/drive/folders/1cz2WF7eTlp2MVnRtzyxq3t1MDS0v-Pkc?usp=drive_link
-
-**Videos de E2 (defensa individual de cada integrante):** https://drive.google.com/drive/folders/14Ol2AoI1JxpzlMOq9TtVqTbhvq7qu-mj?usp=sharing
-
-El video grupal de E2 está pendiente de consolidación; la carpeta anterior reúne los segmentos individuales.
+**Video de E2:** 
+https://drive.google.com/file/d/1qO4xdAPs5zU-4PwMlTky9RppVdk3CtRT/view?usp=sharing
 
 ## Aportes de Melanie Muñoz Vera a E1
 
@@ -188,4 +183,3 @@ Antes de entregar E1, verificar la evidencia del levantamiento con el consentimi
 - [Decisiones de arquitectura](docs/adr/).
 - [Documento LaTeX](docs/main.tex).
 - [Trabajo de levantamiento](evidencias/levantamiento/): la conformidad de la entrevista debe acreditarse antes de declararlo validado.
-- **Tablero GitHub Projects:** PENDIENTE DE DEFINIR.
