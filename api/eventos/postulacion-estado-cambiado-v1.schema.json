@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "postulacion.estado-cambiado v1",
+  "description": "Contrato provisional de la PoC E2 del SGAC: alta de una postulación. Las transiciones posteriores quedan pendientes del acuerdo técnico y de la implementación de Elegibilidad.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["idEvento", "tipo", "version", "fechaHora", "productor", "datos"],
+  "properties": {
+    "idEvento": {"type": "string", "format": "uuid"},
+    "tipo": {"const": "postulacion.estado-cambiado"},
+    "version": {"const": 1},
+    "fechaHora": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "productor": {"const": "postulaciones"},
+    "datos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["postulacionId", "convocatoriaId", "estudianteId", "estadoAnterior", "estadoNuevo", "validacion"],
+      "properties": {
+        "postulacionId": {"type": "string", "format": "uuid"},
+        "convocatoriaId": {"type": "string", "format": "uuid"},
+        "estudianteId": {"type": "string", "minLength": 1, "description": "Claim sub del JWT del estudiante."},
+        "estadoAnterior": {"type": "null"},
+        "estadoNuevo": {"enum": ["ENVIADA"]},
+        "validacion": {"enum": ["PENDIENTE"]}
+      }
+    }
+  },
+  "examples": [
+    {
+      "idEvento": "bde381e0-2b76-4d76-a690-8873cf0c4b91",
+      "tipo": "postulacion.estado-cambiado",
+      "version": 1,
+      "fechaHora": "2026-12-03T15:04:05Z",
+      "productor": "postulaciones",
+      "datos": {
+        "postulacionId": "57021344-bbc4-4fd0-841c-e73b5b22a108",
+        "convocatoriaId": "1ca8f327-73fc-4166-a092-36c3d29c9511",
+        "estudianteId": "e6bbf69b-beba-4ad9-a2f9-bfa532ec4970",
+        "estadoAnterior": null,
+        "estadoNuevo": "ENVIADA",
+        "validacion": "PENDIENTE"
+      }
+    }
+  ]
+}

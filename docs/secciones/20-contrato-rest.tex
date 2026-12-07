@@ -1,0 +1,47 @@
+\section{Contrato REST de E2}
+\label{sec:contrato-openapi-e2}
+
+El contrato \path{api/openapi.yaml} utiliza OpenAPI 3.0.3. La propuesta
+0.2.0 del PR 62 reúne 19 operaciones: cinco de la PoC y catorce de diseño.
+Postulaciones, Elegibilidad, Evaluación, Seguimiento y Notificaciones
+quedan cubiertos; las operaciones de la Semana 7 todavía no acreditan
+implementación.
+
+\subsection{Convenciones}
+Las reglas de diseño uniforme favorecen una interfaz más comprensible, aunque su efecto depende de la regla y del contexto~\cite{bogner2023rest}. Los recursos usan nombres en plural, rutas bajo \path{/api/v1}, JSON en
+camelCase y fechas ISO 8601 en UTC. Las creaciones devuelven 201 y la
+cabecera \texttt{Location}. Los listados usan \texttt{page} desde cero y
+\texttt{size} con valor por defecto 20 y máximo 100. La respuesta contiene
+contenido, pagina, tamano, totalElementos y totalPaginas.
+Los errores siguen RFC 9457~\cite{nottingham2023problem} y usan \path{application/problem+json} con type, title, status,
+detail e instance; las validaciones pueden incluir errores.
+
+El gateway y los servicios verifican el JWT emitido por Keycloak. La
+identidad procede de \texttt{sub} y los roles de
+\path{realm_access.roles}. Un token ausente o inválido produce 401;
+un acceso sin permiso, 403. Las interacciones I-05 e I-07 son internas
+y no se exponen por el gateway; sus credenciales de cliente pertenecen
+al diseño de la Semana 7. I-05 conserva el contrato de E1.
+
+\subsection{Operaciones representativas}
+\begin{itemize}
+\item \path{POST /api/v1/convocatorias}: el coordinador registra asignatura,
+requisitos, cupos y fechas. Responde 201 o 400 ante datos inválidos.
+\item \path{POST /api/v1/postulaciones}: el estudiante envía convocatoria
+y documentos. Responde 201, 409 ante duplicado, 404 si no existe la
+convocatoria o 422 si el plazo terminó. En E2 el estado es ENVIADA y
+la validación PENDIENTE.
+\item \path{GET /api/v1/notificaciones}: devuelve una página de avisos
+del usuario autenticado, sin aceptar un identificador de otro estudiante
+como filtro de identidad.
+\end{itemize}
+Las otras dos operaciones de la PoC consultan convocatorias y una
+postulación por identificador. RF-05a corresponde a Postulaciones y
+RF-05b a Notificaciones. El diseño restante cubre revisión documental,
+méritos, oposición, resultados, sesiones, planificación, informes y
+certificados.
+
+\subsection{Validación y conformidad}
+La guía \path{api/README.md} contiene los comandos de validación.
+La revisión estructural del borrador comprobó identificadores únicos,
+referencias locales y cobertura de requisitos. El 6 de diciembre se validó la versión ampliada 0.2.0 con openapi-spec-validator en CachyOS y se obtuvo OK. La captura e2-02 se incorpora en la sección de evidencias. Quedan pendientes la comprobación con Swagger Editor y la conformidad final M-12 con las respuestas reales.
