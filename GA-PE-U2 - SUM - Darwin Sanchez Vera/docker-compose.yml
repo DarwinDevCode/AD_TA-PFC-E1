@@ -1,0 +1,72 @@
+name: ga-pe-u2
+
+services:
+  bd-evaluaciones:
+    image: postgres:17.9-alpine3.22
+    environment:
+      POSTGRES_DB: "${BD_NOMBRE:?Define BD_NOMBRE en .env}"
+      POSTGRES_USER: "${BD_USUARIO:?Define BD_USUARIO en .env}"
+      POSTGRES_PASSWORD: "${BD_CLAVE:?Define BD_CLAVE en .env}"
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    volumes:
+      - datos-evaluaciones:/var/lib/postgresql/data
+    networks: [datos]
+    restart: unless-stopped
+
+  evaluaciones:
+    build: ./src
+    image: bccp/evaluaciones:1.0.0
+    environment:
+      BD_HOST: bd-evaluaciones
+      BD_NOMBRE: "${BD_NOMBRE}"
+      BD_USUARIO: "${BD_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      JWT_EMISOR: "${JWT_EMISOR:?Define JWT_EMISOR en .env}"
+      JWT_SECRETO: "${JWT_SECRETO:?Define JWT_SECRETO en .env}"
+    depends_on:
+      bd-evaluaciones:
+        condition: service_healthy
+    networks: [datos, frontal]
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.30.3-alpine
+    volumes:
+      - ./gateway/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${GATEWAY_PUERTO:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/salud"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      evaluaciones:
+        condition: service_healthy
+    networks: [frontal]
+    restart: unless-stopped
+
+  portainer:
+    image: portainer/portainer-ce:2.39.2
+    ports:
+      - "127.0.0.1:${PORTAINER_PUERTO:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - datos-portainer:/data
+    networks: [monitoreo]
+    restart: unless-stopped
+
+networks:
+  frontal: {}
+  datos:
+    internal: true
+  monitoreo: {}
+
+volumes:
+  datos-evaluaciones: {}
+  datos-portainer: {}
