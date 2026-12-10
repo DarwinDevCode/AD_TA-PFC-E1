@@ -1,0 +1,25 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: evaluaciones
+  datasource:
+    url: "jdbc:postgresql://${BD_HOST:localhost}:${BD_PUERTO:5432}/${BD_NOMBRE}"
+    username: "${BD_USUARIO}"
+    password: "${BD_CLAVE}"
+    hikari:
+      connection-timeout: 3000
+  jackson:
+    default-property-inclusion: non_null
+bccp:
+  jwt:
+    emisor: "${JWT_EMISOR}"
+    secreto: "${JWT_SECRETO}"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
