@@ -1,0 +1,13 @@
+fecha_inicio: 2026-12-11T18:24:50Z
+fecha_fin: 2026-12-11T18:55:06Z
+procesador: 13th Gen Intel(R) Core(TM) i5-13450HX
+memoria_anfitrion_gb: 23.7
+sistema: Microsoft Windows 11 Pro 10.0.26300
+docker_cliente: 29.9.3
+docker_motor: 29.9.3
+motor_cpus: 16
+motor_memoria_bytes: 7270682624
+motor_kernel: 6.18.58.1-microsoft-standard-WSL2
+motor_sistema: Docker Desktop
+compose: 5.7.0
+python: Python 3.12.10
