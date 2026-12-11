@@ -20,7 +20,9 @@ Set-Location "GA-PE-U2 - SUM - Darwin Sanchez Vera"
 | Ruta | Contenido |
 | --- | --- |
 | `src/` | Código del microservicio (Spring Boot 3.5, Java 21), `Dockerfile` y `.dockerignore`. |
-| `experimentos/` | Scripts de apoyo y de los experimentos. |
+| `experimentos/` | Scripts de los experimentos B1, B2 y B3, el `Dockerfile` de una etapa usado en B1 y el generador de tokens. |
+| `data/` | Datos crudos de los experimentos en CSV, datos del equipo de prueba y `SHA256SUMS`. |
+| `analysis/` | Script de análisis y las tablas y gráficos que genera. |
 | `docs/api/` | Contrato `openapi.yaml` de GA-TL-03 y su colección de Postman, actualizada con pruebas. |
 | `gateway/` | Configuración de Nginx, punto de entrada y balanceador del microservicio. |
 | `docker-compose.yml` | Despliegue del microservicio, su base de datos, el gateway y Portainer. |
@@ -44,7 +46,7 @@ Todas las rutas exigen un JWT `Bearer` firmado con HS256. El servicio comprueba 
 
 - Docker Engine o Docker Desktop con Docker Compose v2.
 - Java 21, solo para ejecutar las pruebas fuera de Docker.
-- Python 3.12 para los scripts de `experimentos/`.
+- Python 3.12 para los scripts de `experimentos/` (solo biblioteca estándar) y de `analysis/` (requiere matplotlib).
 
 ## Configuración
 
@@ -103,7 +105,7 @@ En Linux o macOS: `cd src && ./mvnw test`.
 docker build -t bccp/evaluaciones:1.0.0 src
 ```
 
-El `Dockerfile` compila en una etapa con el JDK y ejecuta en otra con el JRE, ambas con `eclipse-temurin` en versión fija. Copia primero `pom.xml` y el Maven Wrapper para reutilizar en caché las dependencias, ejecuta el servicio con un usuario sin privilegios y define un `HEALTHCHECK` sobre `/actuator/health`.
+El `Dockerfile` compila en una etapa con el JDK y ejecuta en otra con el JRE, ambas con `eclipse-temurin` en versión fija. Copia primero `pom.xml` y el Maven Wrapper para reutilizar en caché las dependencias, ejecuta el servicio con un usuario sin privilegios y define un `HEALTHCHECK` sobre `/actuator/health`. El `HEALTHCHECK` comprueba cada segundo durante el arranque (`--start-interval`) y cada 10 segundos después, así que el contenedor pasa a `healthy` poco después de que Spring Boot termina de iniciar.
 
 ## Token de prueba
 
@@ -137,3 +139,90 @@ docker run --rm --network ga-pe-u2_frontal -v "${PWD}/docs/api:/etc/newman:ro" p
 ```
 
 Cada docente puede registrar una sola evaluación por expediente, así que una segunda ejecución con el mismo docente obtiene 409 en el registro. Para repetirla, cambia `docente_id` por otro docente del tribunal sintético y genera su token con `--docente`, o vuelve a crear la base con `docker compose down -v` y `docker compose up -d --wait`.
+
+## Experimentos
+
+Los experimentos usan el mismo `docker-compose.yml` con otro nombre de proyecto, `ga-pe-u2-exp`, y publican el gateway en el puerto 18080. Así no tocan los contenedores ni los volúmenes del proyecto `ga-pe-u2`. Requieren el archivo `.env` y se ejecutan uno a la vez, porque comparten ese proyecto. Cada script escribe su CSV en `data/` y se niega a sobrescribir un archivo existente. Para repetir una corrida, indica otra ruta con `--salida`. Al terminar, cada script ejecuta `docker compose down` sobre `ga-pe-u2-exp` sin borrar su volumen.
+
+```powershell
+python experimentos/b1_imagenes.py
+python experimentos/b2_fallas.py
+python experimentos/b3_replicas.py
+```
+
+### B1 · Imagen multi-etapa frente a una etapa
+
+`experimentos/Dockerfile.unaetapa` compila y ejecuta en la misma imagen del JDK. Conserva el mismo usuario, el mismo `HEALTHCHECK` y el mismo orden de copias que `src/Dockerfile`. En cada repetición y para cada variante, el script hace lo siguiente:
+
+1. Copia `src/` a una carpeta temporal.
+2. Construye la imagen con `--no-cache`.
+3. Agrega una línea de comentario a `EvaluacionesApplication.java` en esa copia y vuelve a construir con caché.
+4. Registra el tamaño de la imagen (`docker image inspect`, en bytes).
+5. Arranca un contenedor conectado a la base del proyecto `ga-pe-u2-exp` y mide el tiempo desde `docker run` hasta el estado `healthy`. También guarda el tiempo de arranque que informa Spring Boot en su registro.
+
+El orden de las variantes se alterna entre repeticiones. Las imágenes base ya están descargadas, así que `--no-cache` no las vuelve a bajar, pero sí descarga de nuevo las dependencias de Maven. Salida: `data/b1_imagenes.csv`.
+
+### B2 · Fallas de la base y del microservicio
+
+Durante cada escenario, dos hilos sondean el sistema cada 0,5 s:
+
+- Uno llama a `GET /api/v1/evaluaciones` a través del gateway, con un tiempo de espera de 10 s.
+- El otro lee con `docker inspect` el estado, la salud y el contador de reinicios del contenedor `evaluaciones`.
+
+Cada escenario observa 5 s antes de provocar la falla y se repite 5 veces. Las fallas se provocan así:
+
+| Escenario | Cómo se provoca la falla | Qué se espera observar |
+| --- | --- | --- |
+| `base_detenida` | `docker compose stop bd-evaluaciones` durante 60 s y luego `docker compose start bd-evaluaciones`. | Respuestas `500 ERROR_INTERNO`, el contenedor `unhealthy` sin reinicios y la recuperación al volver la base. |
+| `proceso_terminado` | `docker exec <contenedor> sh -c "kill -TERM 1"`: el proceso Java termina por una señal que no envía Docker. | La política `unless-stopped` reinicia el contenedor. |
+| `detencion_manual` | `docker compose stop evaluaciones`, 30 s de observación y luego `docker compose start evaluaciones`. | Control: Docker no aplica la política a un contenedor detenido manualmente. |
+
+`docker kill` no sirve para provocar la falla del proceso: Docker lo registra como una detención manual y no reinicia el contenedor. Lo mismo ocurre con `docker stop`. Tampoco sirve `kill -KILL 1` desde dentro del contenedor, porque el kernel ignora esa señal cuando va dirigida al primer proceso de su espacio de nombres. Salida: `data/b2_fallas.csv`, con una fila por sondeo y una fila por cada acción ejecutada.
+
+### B3 · Una réplica frente a tres
+
+`experimentos/carga.py` es un generador de carga de lazo cerrado. Cada cliente es un proceso con su propia conexión HTTP y envía la siguiente solicitud al recibir la respuesta anterior. Usa procesos y no hilos para que el intérprete de Python no limite al cliente.
+
+El generador corre en un contenedor `python:3.12.10-slim-bookworm` conectado a la red `frontal`, así que la medición no pasa por la redirección de puertos de Docker Desktop. En cada repetición y para cada configuración, el script hace lo siguiente:
+
+1. Recrea las réplicas con `docker compose up -d --wait --no-deps --force-recreate --scale evaluaciones=N evaluaciones`.
+2. Espera a que el gateway reparta entre las N réplicas, según la cabecera `X-Replica`.
+3. Envía 6000 solicitudes de calentamiento, que no se registran.
+4. Registra 5000 solicitudes `GET /api/v1/evaluaciones?solicitudId=…` con 20 clientes concurrentes.
+
+Hay 5 repeticiones y el orden de las configuraciones se alterna. Salida: `data/b3_replicas.csv`, con una fila por solicitud: cliente, inicio relativo, latencia, estado HTTP y réplica que respondió.
+
+La primera ejecución de B3 se interrumpió en la repetición 4, al pasar de tres réplicas a una. Tras recrear las réplicas, Nginx aún conservaba por unos segundos las direcciones de los contenedores eliminados, y una solicitud de la espera inicial agotó su tiempo. Después se corrigió esa espera para que tolere esos tiempos agotados y vuelva a intentar, y B3 se ejecutó completo de nuevo. Los datos de la ejecución interrumpida se conservan sin cambios en `data/b3_replicas_interrumpida.csv` y no entran en el análisis.
+
+### Integridad de los datos
+
+`data/SHA256SUMS` contiene el hash de cada archivo de `data/`. `data/.gitattributes` evita que Git cambie los finales de línea de esos archivos, para que los hashes coincidan en cualquier sistema. Para verificarlos con Git Bash, Linux o macOS:
+
+```bash
+cd data && sha256sum -c SHA256SUMS
+```
+
+En PowerShell, compara la salida de este comando con el archivo:
+
+```powershell
+Get-FileHash data/*.csv, data/entorno.txt -Algorithm SHA256 | Format-Table Hash, Path
+```
+
+`data/entorno.txt` registra el equipo y las versiones con que se tomaron las mediciones.
+
+## Análisis
+
+```powershell
+python -m pip install -r analysis/requirements.txt
+python analysis/analizar.py
+```
+
+El script solo lee los CSV de `data/`. Genera en `analysis/tablas/` las tablas en CSV y en LaTeX (`booktabs`), y en `analysis/graficos/` las figuras en PDF:
+
+| Experimento | Tablas | Gráficos |
+| --- | --- | --- |
+| B1 | `b1_resumen` | `b1_imagenes.pdf` |
+| B2 | `b2_base_detenida`, `b2_proceso_terminado`, `b2_detencion_manual` | `b2_linea_tiempo.pdf` |
+| B3 | `b3_corridas`, `b3_reparto`, `b3_resumen` | `b3_replicas.pdf` |
+
+En B3, el percentil 95 se calcula sobre las 5000 latencias de cada corrida, con interpolación lineal (`statistics.quantiles`, método `inclusive`). El rendimiento es el número de solicitudes dividido entre el tiempo transcurrido desde el primer envío hasta la última respuesta. Las tablas de resumen muestran la media y la desviación estándar de las 5 repeticiones.
