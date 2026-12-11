@@ -1,0 +1,6 @@
+repeticion,primer_error_s,reinicios,estado_durante_falla,latencia_error_ms,errores,api_recuperada_s,healthy_s
+1,0.31,0,exited,6677.40,0 TimeoutError x2; 502 sin cuerpo JSON x1,4.80,5.20
+2,0.32,0,exited,248.15,502 sin cuerpo JSON x41; 0 TimeoutError x1,19.70,5.20
+3,0.33,0,exited,249.17,502 sin cuerpo JSON x41; 0 TimeoutError x1,20.22,5.27
+4,10.33,0,exited,247.33,502 sin cuerpo JSON x41; 0 TimeoutError x1,5.89,6.40
+5,10.63,0,exited; running,248.91,502 sin cuerpo JSON x41; 0 TimeoutError x1,19.89,5.45

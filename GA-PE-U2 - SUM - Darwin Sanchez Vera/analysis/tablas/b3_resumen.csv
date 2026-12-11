@@ -1,0 +1,5 @@
+metrica,unidad,repeticiones,una_media,una_de,tres_media,tres_de,diferencia_pct
+Latencia media,ms,5,5.988,0.561,8.891,0.459,48.5
+Latencia p95,ms,5,10.139,1.372,16.830,1.107,66.0
+Rendimiento,solicitudes/s,5,3243.047,273.565,2200.198,116.899,-32.2
+Errores,%,5,0.000,0.000,0.000,0.000,0.0

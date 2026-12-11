@@ -1,0 +1,6 @@
+repeticion,primer_error_s,reinicios,unhealthy_s,estado_durante_falla,latencia_error_ms,errores,api_recuperada_s,healthy_s
+1,0.65,0,32.83,running,2872.59,500 ERROR_INTERNO x20,1.99,8.02
+2,0.36,0,38.55,running,2868.43,500 ERROR_INTERNO x20,1.84,2.40
+3,0.35,0,34.06,running,2874.20,500 ERROR_INTERNO x20,5.75,9.39
+4,3.35,0,33.52,running,3024.90,500 ERROR_INTERNO x19,5.81,9.44
+5,3.65,0,38.38,running,3022.55,500 ERROR_INTERNO x19,2.02,2.62

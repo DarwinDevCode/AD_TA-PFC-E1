@@ -1,0 +1,6 @@
+metrica,unidad,repeticiones,multietapa_media,multietapa_de,unaetapa_media,unaetapa_de,diferencia_pct
+tamano_bytes,MB,5,465.997,0.000,1140.029,0.000,-59.1
+construccion_sin_cache_s,s,5,44.108,2.343,50.860,2.216,-13.3
+construccion_con_cache_s,s,5,7.882,0.495,9.878,1.120,-20.2
+arranque_healthy_s,s,5,5.688,0.662,6.388,1.221,-11.0
+arranque_spring_s,s,5,3.547,0.240,4.021,1.001,-11.8
