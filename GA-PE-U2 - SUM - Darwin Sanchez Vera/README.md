@@ -24,6 +24,7 @@ Set-Location "GA-PE-U2 - SUM - Darwin Sanchez Vera"
 | `data/` | Datos crudos de los experimentos en CSV, datos del equipo de prueba y `SHA256SUMS`. |
 | `analysis/` | Script de análisis y las tablas y gráficos que genera. |
 | `docs/api/` | Contrato `openapi.yaml` de GA-TL-03 y su colección de Postman, actualizada con pruebas. |
+| `docs/` | Informe en LaTeX (`informe.tex`, `referencias.bib` y su PDF), diagrama de arquitectura en draw.io (`diagramas/`) y su exportación (`figuras/`), PDF de una página para el SGA (`sga.pdf`) y guía del video. |
 | `gateway/` | Configuración de Nginx, punto de entrada y balanceador del microservicio. |
 | `docker-compose.yml` | Despliegue del microservicio, su base de datos, el gateway y Portainer. |
 | `.env.example` | Variables de configuración con valores ilustrativos. |
@@ -47,6 +48,7 @@ Todas las rutas exigen un JWT `Bearer` firmado con HS256. El servicio comprueba 
 - Docker Engine o Docker Desktop con Docker Compose v2.
 - Java 21, solo para ejecutar las pruebas fuera de Docker.
 - Python 3.12 para los scripts de `experimentos/` (solo biblioteca estándar) y de `analysis/` (requiere matplotlib).
+- Una distribución de LaTeX con `pdflatex` y `biber` (MiKTeX o TeX Live) para compilar el informe.
 
 ## Configuración
 
@@ -226,3 +228,29 @@ El script solo lee los CSV de `data/`. Genera en `analysis/tablas/` las tablas e
 | B3 | `b3_corridas`, `b3_reparto`, `b3_resumen` | `b3_replicas.pdf` |
 
 En B3, el percentil 95 se calcula sobre las 5000 latencias de cada corrida, con interpolación lineal (`statistics.quantiles`, método `inclusive`). El rendimiento es el número de solicitudes dividido entre el tiempo transcurrido desde el primer envío hasta la última respuesta. Las tablas de resumen muestran la media y la desviación estándar de las 5 repeticiones.
+
+## Informe
+
+El informe está en `docs/informe.pdf`. Para compilarlo de nuevo desde `docs/`:
+
+```powershell
+Push-Location docs
+pdflatex informe
+biber informe
+pdflatex informe
+pdflatex informe
+Pop-Location
+```
+
+El informe incluye directamente las tablas de `analysis/tablas/` y los gráficos de `analysis/graficos/`, así que conviene ejecutar `analysis/analizar.py` antes de compilar. El diagrama de arquitectura se edita en `docs/diagramas/arquitectura-desplegada.drawio` y se exporta a PDF con draw.io:
+
+```powershell
+& "C:\Program Files\draw.io\draw.io.exe" -x -f pdf --crop -o docs/figuras/arquitectura-desplegada.pdf docs/diagramas/arquitectura-desplegada.drawio
+```
+
+`docs/sga.tex` genera `docs/sga.pdf`, la página que se sube al SGA con el enlace del repositorio. Se compila con `pdflatex sga` desde `docs/`.
+
+## Video
+
+Enlace: pendiente de publicación. La guía de grabación está en `docs/guia-video.md`.
+
