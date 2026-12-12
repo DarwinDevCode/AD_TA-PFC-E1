@@ -1,0 +1,412 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{csquotes}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{xurl}
+\graphicspath{{figuras/}{../analysis/graficos/}}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\NewBibliographyString{artno}
+\DefineBibliographyStrings{spanish}{artno = {art.}}
+\addbibresource{referencias.bib}
+\AtBeginBibliography{\sloppy}
+\setlength{\emergencystretch}{3em}
+
+% Datos de la portada que el equipo confirma antes de la entrega.
+\newcommand{\fechaEntrega}{12 de diciembre de 2026}
+\newcommand{\rolCedeno}{Contrato de la API y seguridad}
+\newcommand{\rolMendoza}{Diseño y ejecución de experimentos}
+\newcommand{\rolSanchez}{Desarrollo y contenerización}
+\newcommand{\rolZambrano}{Documentación y verificación}
+
+\newcommand{\repo}{https://github.com/DarwinDevCode/AD_TA-PFC-E1}
+\newcommand{\cm}[1]{\href{\repo/commit/#1}{\texttt{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\Large\bfseries Universidad Técnica Estatal de Quevedo\par}
+  \vspace{0.3cm}
+  {\large Facultad de Ciencias de la Computación y Diseño Digital\par}
+  \vspace{0.2cm}
+  {\large Carrera de Software\par}
+  \vfill
+  {\LARGE\bfseries Arquitectura, API y contenerización del microservicio Evaluación y actas\par}
+  \vspace{0.8cm}
+  {\large GA-PE-U2 --- SUM: práctica experimental de la Unidad 2\par}
+  \vspace{1.1cm}
+  {\large\bfseries Asignatura: Aplicaciones Distribuidas\par}
+  \vfill
+  \begin{minipage}{0.9\textwidth}
+  \raggedright
+  \textbf{Integrantes y roles}\par\medskip
+  CEDEÑO INTRIAGO JILMAR JESUS --- \rolCedeno.\par\medskip
+  MENDOZA BERMELLO ANGELLO AGUSTIN --- \rolMendoza.\par\medskip
+  SANCHEZ VERA DARWIN JOEL --- \rolSanchez.\par\medskip
+  ZAMBRANO TRIVIÑO LEONEL LEONIDAS --- \rolZambrano.\par\bigskip
+  \textbf{Código de la actividad:} GA-PE-U2 --- SUM.\par\medskip
+  \textbf{Fecha:} \fechaEntrega.\par\medskip
+  \textbf{Repositorio:} \url{\repo}, carpeta \texttt{GA-PE-U2 - SUM - Darwin Sanchez Vera}.\par
+  \end{minipage}
+  \vfill
+  {\large Quevedo, Ecuador\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Objetivos e hipótesis}
+\label{sec:objetivos}
+
+La práctica implementa y contenedoriza el microservicio \emph{Evaluación y actas} del PFC BCCP, sistema de gestión de documentos de pre-sustentaciones, a partir del contrato OpenAPI de GA-TL-03. Después mide con experimentos controlados el efecto de tres decisiones de despliegue.
+
+\subsection{Objetivos}
+\begin{enumerate}
+  \item Implementar las operaciones de listado, registro, consulta y corrección de evaluaciones del contrato de GA-TL-03, protegidas con JWT.
+  \item Contenedorizar el servicio con una imagen multi-etapa y desplegarlo con Docker Compose junto con su base de datos, un gateway y una herramienta de monitoreo.
+  \item Comparar la imagen multi-etapa con una de una sola etapa en tamaño, tiempo de construcción y tiempo de arranque (B1).
+  \item Caracterizar la respuesta de la API, del \emph{healthcheck} y de la política de reinicio ante fallas de la base de datos y del microservicio (B2).
+  \item Medir la latencia, el rendimiento y los errores con una y tres réplicas detrás del gateway (B3).
+\end{enumerate}
+
+\subsection{Hipótesis}
+\begin{description}
+  \item[H1 (B1).] La imagen multi-etapa ocupa al menos un 50\,\% menos que la de una etapa, porque la imagen final no contiene el JDK, Maven ni el repositorio local de dependencias. Tras un cambio de una línea en el código, se reconstruye en menos tiempo, y su arranque es similar porque ejecuta el mismo JAR sobre la misma versión de Java.
+  \item[H2 (B2).] Con la base detenida, el servicio responde con un error controlado (\texttt{500 ERROR\_INTERNO}) dentro del límite de espera del pool de conexiones (3~s). El \emph{healthcheck} lo marca \texttt{unhealthy}, pero Docker no lo reinicia. Si el proceso Java termina, la política \texttt{unless-stopped} reinicia el contenedor y el servicio responde de nuevo en menos de 10~s. Un contenedor detenido manualmente no se reinicia.
+  \item[H3 (B3).] Con tres réplicas, el rendimiento aumenta y el percentil 95 de la latencia disminuye respecto de una réplica, sin errores.
+\end{description}
+
+\section{Arquitectura desplegada}
+\label{sec:arquitectura}
+
+La Figura~\ref{fig:arquitectura} muestra el despliegue del proyecto Compose \texttt{ga-pe-u2}. El cliente solo accede al gateway Nginx, publicado en \texttt{127.0.0.1:8080}, y a Portainer, en \texttt{127.0.0.1:9443}. El gateway reparte las solicitudes entre las réplicas de \texttt{evaluaciones} por la red \texttt{frontal}. Cada réplica accede a PostgreSQL por la red \texttt{datos}, declarada como interna. Portainer está en la red \texttt{monitoreo} y lee el estado de los contenedores mediante el socket de Docker montado como volumen.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{arquitectura-desplegada}
+  \caption[Arquitectura desplegada con Docker Compose]{Arquitectura desplegada con Docker Compose. Fuente editable: \path{docs/diagramas/arquitectura-desplegada.drawio}.}
+  \label{fig:arquitectura}
+\end{figure}
+
+\subsection{Relación con la arquitectura de E2}
+
+En GA-TL-02, la vista de contenedores del BCCP para E2 define cinco servicios Spring Boot, cada uno con su base PostgreSQL. También define un Spring Cloud Gateway que valida el JWT y RabbitMQ para los eventos. La práctica despliega uno de esos contenedores. La Tabla~\ref{tab:relacion-e2} relaciona cada elemento de esa arquitectura con su contraparte en el despliegue.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Elementos de la arquitectura de E2 y su contraparte en la práctica}
+\label{tab:relacion-e2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Arquitectura de E2} & \textbf{Despliegue de la práctica}\\
+\midrule
+Servicio Evaluación y actas & Contenedor \texttt{evaluaciones}, con las operaciones de evaluaciones del contrato de GA-TL-03. \texttt{POST /api/v1/actas} queda fuera del alcance porque depende de la nota de Titulación II, de los datos del estudiante y de MinIO.\\
+Base PostgreSQL propia & \texttt{bd-evaluaciones}, con volumen persistente, accesible solo desde la red interna \texttt{datos}.\\
+Spring Cloud Gateway con validación del JWT & Nginx como punto de entrada y balanceador. El JWT lo valida el microservicio, que además comprueba el emisor y que \texttt{sub} sea un UUID.\\
+Servicio Usuarios, emisor del JWT & \path{experimentos/generar_token.py} emite tokens HS256 de prueba con el mismo secreto que valida el servicio.\\
+Evento \texttt{FechaAsignada} desde Cronograma & La migración \path{V2__tribunal_sintetico.sql} carga la tabla \texttt{tribunal\_asignado} con los identificadores de los ejemplos del contrato.\\
+Sin herramienta de monitoreo & Portainer, que exige la consigna.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El despliegue también sigue la estrategia de contenerización que el PFC SGAC aplicó en su E2 (ADR-005 del repositorio): compilación con Java 21 y Maven Wrapper, imagen de ejecución JRE con usuario sin privilegios, verificación de salud con Actuator, una base por dueño de los datos en una red interna, y credenciales en un archivo \texttt{.env} excluido del control de versiones.
+
+\section{Implementación}
+\label{sec:implementacion}
+
+\subsection{API}
+
+La Tabla~\ref{tab:endpoints} resume las operaciones implementadas. Las rutas, los esquemas y los códigos de error siguen el contrato de GA-TL-03, que se conserva sin cambios en \path{docs/api/openapi.yaml}. Los errores usan el esquema \texttt{Error} del contrato, con \texttt{codigo}, \texttt{mensaje} y \texttt{detalles}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Operaciones implementadas}
+\label{tab:endpoints}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Operación} & \textbf{Ruta} & \textbf{Códigos}\\
+\midrule
+\texttt{listarEvaluaciones} & \texttt{GET /api/v1/evaluaciones} & 200, 400, 401, 404, 500\\
+\texttt{registrarEvaluacion} & \texttt{POST /api/v1/evaluaciones} & 201, 400, 401, 404, 409, 500\\
+\texttt{consultarEvaluacion} & \texttt{GET /api/v1/evaluaciones/\{evaluacionId\}} & 200, 400, 401, 404, 500\\
+\texttt{corregirEvaluacion} & \texttt{PATCH /api/v1/evaluaciones/\{evaluacionId\}} & 200, 400, 401, 404, 500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El servicio usa Spring Boot 3.5 con Java 21, como los servicios del PFC. La seguridad usa el servidor de recursos OAuth2 de Spring con un decodificador HS256. El decodificador rechaza tokens con otra firma, vencidos, de otro emisor o cuyo \texttt{sub} no sea un UUID, y responde \texttt{401 NO\_AUTENTICADO} con la cabecera \texttt{WWW-Authenticate: Bearer}. Un docente solo ve y registra evaluaciones de los expedientes donde integra el tribunal. Para otros expedientes, el servicio responde 404 y no revela si la evaluación existe.
+
+La persistencia usa \texttt{JdbcClient} y migraciones de Flyway. La restricción única sobre expediente y docente impide un segundo registro (409). Cada corrección se guarda en una transacción que bloquea la fila y agrega una entrada a \texttt{bitacora\_evaluacion}. El pool de conexiones espera como máximo 3~s por una conexión, lo que acota la latencia de una solicitud cuando la base no responde.
+
+\subsection{Imagen y despliegue}
+
+\path{src/Dockerfile} compila en una etapa \texttt{eclipse-temurin:21.0.12\_8-jdk-noble} y copia solo el JAR a una etapa \texttt{eclipse-temurin:21.0.12\_8-jre-noble}~\cite{docker2026multistage}. Copia primero \texttt{pom.xml} y el Maven Wrapper y descarga las dependencias en una capa propia, para que un cambio en el código no invalide esa capa. El proceso se ejecuta con el usuario \texttt{evaluaciones} (uid 10001). El \texttt{HEALTHCHECK} consulta \texttt{/actuator/health} cada segundo durante el periodo de arranque (\texttt{-{}-start-interval}) y cada 10~s después~\cite{docker2026dockerfile}. Tres fallas seguidas marcan el contenedor como \texttt{unhealthy}. \path{src/.dockerignore} excluye las pruebas, los artefactos de compilación y los archivos \texttt{.env}.
+
+\texttt{docker-compose.yml} fija las versiones de todas las imágenes y declara los volúmenes \texttt{datos-evaluaciones} y \texttt{datos-portainer}. \texttt{evaluaciones} arranca cuando la base está \texttt{healthy} (\texttt{depends\_on} con \texttt{condition: service\_healthy}), y el gateway, cuando lo está el servicio. Todos los servicios usan \texttt{restart: unless-stopped}. Las credenciales llegan desde \texttt{.env}; \texttt{.env.example} declara las mismas variables con valores ilustrativos. Nginx resuelve el nombre \texttt{evaluaciones} con el DNS de Docker cada 5~s (parámetro \texttt{resolve} de \texttt{upstream}~\cite{nginx2026upstream}), por lo que incorpora las réplicas nuevas sin reiniciarse. La cabecera \texttt{X-Replica} indica qué réplica atendió cada solicitud.
+
+\subsection{Pruebas funcionales}
+
+Las doce pruebas de integración de \path{src/test} usan Testcontainers con PostgreSQL 17.9 y tokens firmados en la propia prueba. Cubren el acceso sin token, con otra firma o vencido, el registro y la consulta, el duplicado, el docente ajeno al tribunal, las validaciones, la corrección con su entrada en la bitácora, la paginación y la salud sin token. Las doce pasaron con \texttt{mvnw test}.
+
+La colección de Postman de GA-TL-03 conserva sus solicitudes y ejemplos y agrega la carpeta \emph{GA-PE-U2 · Evaluaciones}, con ocho solicitudes:
+\begin{itemize}
+  \item acceso sin token;
+  \item registro, registro duplicado y registro con calificación fuera de rango;
+  \item consulta y consulta por un docente ajeno al tribunal;
+  \item corrección y listado.
+\end{itemize}
+Sus pruebas comprueban el código de estado y validan la estructura de la respuesta con los esquemas del contrato. La ejecución con Newman contra el sistema levantado con Compose aprobó las 37 aserciones.
+
+\section{Protocolo experimental}
+\label{sec:protocolo}
+
+Todas las mediciones se tomaron el 11 de diciembre de 2026, entre las 18:24 y las 18:55~UTC, en un equipo con un procesador Intel Core i5-13450HX y 23,7~GB de RAM, con Windows~11 Pro. Docker Desktop 29.9.3 asignó 16 CPU y 6,8~GiB de memoria a su máquina virtual WSL2. \path{data/entorno.txt} registra estos datos.
+
+Los experimentos usan el mismo \texttt{docker-compose.yml} con el proyecto \texttt{ga-pe-u2-exp}, para no afectar al despliegue principal. Cada script escribe su CSV en \path{data/} y se niega a sobrescribir un archivo existente. Los scripts están en \path{experimentos/} y solo usan la biblioteca estándar de Python.
+
+\subsection{B1: imagen multi-etapa frente a una etapa}
+
+\path{experimentos/Dockerfile.unaetapa} compila y ejecuta en la imagen del JDK. Conserva el mismo usuario, el mismo \texttt{HEALTHCHECK} y el mismo orden de copias que la versión multi-etapa, de modo que solo difiere el número de etapas. En cada repetición y para cada variante, \path{experimentos/b1_imagenes.py} hace lo siguiente:
+\begin{enumerate}
+  \item Copia \path{src/} a una carpeta temporal.
+  \item Construye la imagen con \texttt{-{}-no-cache}.
+  \item Agrega una línea de comentario, con un valor distinto en cada construcción, a \texttt{EvaluacionesApplication.java} de la copia y reconstruye con caché.
+  \item Registra el tamaño que informa \texttt{docker image inspect}.
+  \item Mide el tiempo desde \texttt{docker run} hasta el estado \texttt{healthy}, con el contenedor conectado a la base del proyecto de experimentos.
+\end{enumerate}
+También se registra el tiempo de arranque que informa Spring Boot. Antes de medir, el script aplica las migraciones a la base, para que ninguna variante cargue ese costo. Las imágenes base ya estaban descargadas, pero cada construcción sin caché descarga de nuevo las dependencias de Maven. El orden de las variantes se alterna entre las cinco repeticiones.
+
+\subsection{B2: fallas de la base y del microservicio}
+
+\path{experimentos/b2_fallas.py} levanta la base, el servicio y el gateway. Durante cada escenario, dos hilos sondean el sistema cada 0,5~s:
+\begin{itemize}
+  \item uno llama a \texttt{GET /api/v1/evaluaciones} a través del gateway, con un límite de espera de 10~s;
+  \item el otro lee con \texttt{docker inspect} el estado, la salud y el contador de reinicios de \texttt{evaluaciones}.
+\end{itemize}
+Cada escenario observa 5~s antes de provocar la falla y se repite cinco veces. Las fallas se provocaron así:
+\begin{description}
+  \item[Base detenida.] \texttt{docker compose stop bd-evaluaciones}, 60~s de espera y \texttt{docker compose start bd-evaluaciones}.
+  \item[Proceso terminado.] \texttt{docker exec} con \texttt{kill -TERM 1} dentro del contenedor. El proceso Java termina por una señal que no envía Docker, que es el caso al que se aplica la política de reinicio.
+  \item[Detención manual.] \texttt{docker compose stop evaluaciones}, 30~s de observación y \texttt{docker compose start evaluaciones}. Es el control: Docker no reinicia un contenedor detenido manualmente~\cite{docker2026restart}.
+\end{description}
+Antes de fijar el protocolo se comprobó que \texttt{docker kill} tampoco activa la política, porque Docker lo registra como una detención manual. También se comprobó que el kernel ignora \texttt{kill -KILL 1} enviado desde dentro del contenedor. Por eso la falla del proceso se provoca con \texttt{SIGTERM}.
+
+\subsection{B3: una réplica frente a tres}
+
+El generador de carga (\path{experimentos/carga.py}) es de lazo cerrado. Cada uno de los 20 clientes es un proceso con su propia conexión HTTP y envía la siguiente solicitud al recibir la respuesta anterior. Se usan procesos y no hilos para que el intérprete de Python no limite al cliente.
+
+El generador se ejecuta en un contenedor \texttt{python:3.12.10-slim-bookworm} conectado a la red \texttt{frontal}, por lo que la medición no pasa por la redirección de puertos de Docker Desktop. En cada repetición y para cada configuración, el script hace lo siguiente:
+\begin{enumerate}
+  \item Recrea las réplicas con \texttt{docker compose up} y las opciones \texttt{-{}-force-recreate} y \texttt{-{}-scale evaluaciones=N}.
+  \item Espera a que el gateway reparta entre las N réplicas, según la cabecera \texttt{X-Replica}.
+  \item Envía 6000 solicitudes de calentamiento, que no se registran.
+  \item Registra 5000 solicitudes \texttt{GET /api/v1/evaluaciones} con 20 clientes concurrentes.
+\end{enumerate}
+El calentamiento se fijó tras una prueba piloto en la que la latencia seguía bajando durante el primer quinto de las solicitudes. Hubo cinco repeticiones por configuración, con el orden alternado.
+
+La primera ejecución de B3 se interrumpió en la repetición 4, al pasar de tres réplicas a una. Una solicitud de la espera previa agotó su tiempo, porque Nginx aún conservaba las direcciones de las réplicas eliminadas. Se corrigió esa espera para que tolere los tiempos agotados y B3 se repitió completo. Los datos de la ejecución interrumpida se conservan sin cambios en \path{data/b3_replicas_interrumpida.csv} y no entran en el análisis.
+
+\subsection{Análisis e integridad de los datos}
+
+\path{analysis/analizar.py} solo lee los CSV crudos y genera las tablas y figuras de este informe. En B3, el rendimiento de una corrida es el número de solicitudes dividido entre el tiempo transcurrido desde el primer envío hasta la última respuesta. El percentil 95 se calcula con interpolación lineal sobre las 5000 latencias de la corrida. Las tablas presentan la media y la desviación estándar (DE) de las cinco repeticiones. \path{data/SHA256SUMS} guarda el hash de cada archivo de datos.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{B1: imagen multi-etapa frente a una etapa}
+
+La Tabla~\ref{tab:b1} y la Figura~\ref{fig:b1} resumen las cinco repeticiones. El tamaño no varió entre repeticiones: 466,0~MB para la imagen multi-etapa y 1140,0~MB para la de una etapa.
+
+\begin{table}[H]
+\centering
+\small
+\caption{B1: media $\pm$ DE de cinco repeticiones. La diferencia es relativa a la imagen de una etapa.}
+\label{tab:b1}
+\setlength{\tabcolsep}{4pt}
+\input{../analysis/tablas/b1_resumen.tex}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{b1_imagenes}
+  \caption{B1: barras con la media y puntos con cada repetición.}
+  \label{fig:b1}
+\end{figure}
+
+\subsection{B2: fallas de la base y del microservicio}
+
+Las Tablas~\ref{tab:b2-bd} a~\ref{tab:b2-manual} miden los tiempos desde que se emitió la orden que provoca la falla o, para la recuperación, desde la orden que la revierte. La Figura~\ref{fig:b2} muestra la primera repetición de cada escenario.
+
+\begin{table}[H]
+\centering
+\small
+\caption{B2: base de datos detenida (cinco repeticiones). La recuperación se mide desde \texttt{docker compose start}.}
+\label{tab:b2-bd}
+\input{../analysis/tablas/b2_base_detenida.tex}
+\end{table}
+
+Con la base detenida, todas las respuestas con error fueron \texttt{500 ERROR\_INTERNO}, con una latencia media de 2,9~s, el límite de espera del pool. El contenedor siguió en ejecución y pasó a \texttt{unhealthy} entre 32,8 y 38,6~s después de la falla, sin reinicios. Al volver la base, la API respondió 200 sin intervención en 1,8 a 5,8~s y el contenedor volvió a \texttt{healthy} en 2,4 a 9,4~s.
+
+\begin{table}[H]
+\centering
+\small
+\caption{B2: proceso Java terminado con \texttt{SIGTERM} (cinco repeticiones). Los tiempos se miden desde la orden \texttt{kill}.}
+\label{tab:b2-proceso}
+\input{../analysis/tablas/b2_proceso_terminado.tex}
+\end{table}
+
+Al terminar el proceso, Docker registró un reinicio en cada repetición, entre 0,50 y 0,83~s después de la orden. Mientras el servicio arrancaba, el gateway respondió 502 (entre 7 y 8 sondeos por repetición). La API volvió a responder 200 entre 4,9 y 5,1~s después de la falla.
+
+\begin{table}[H]
+\centering
+\small
+\caption{B2: detención manual del servicio (cinco repeticiones). La recuperación se mide desde \texttt{docker compose start}.}
+\label{tab:b2-manual}
+\input{../analysis/tablas/b2_detencion_manual.tex}
+\end{table}
+
+Con la detención manual, el contenedor quedó en estado \texttt{exited} durante los 30~s de observación y Docker no lo reinició en ninguna repetición. El gateway respondió 502 de inmediato en las repeticiones 2 a 5; en la primera, dos sondeos agotaron los 10~s de espera. Tras \texttt{docker compose start}, el contenedor estuvo \texttt{healthy} en 5,2 a 6,4~s. Sin embargo, el gateway tardó entre 4,8 y 20,2~s en volver a responder 200: en tres repeticiones siguió respondiendo 502 unos 14~s después de que el servicio estuviera sano.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{b2_linea_tiempo}
+  \caption{B2: código HTTP de cada sondeo en la primera repetición. Las líneas discontinuas marcan la falla y la restauración; el sombreado, los periodos en que el contenedor no estaba \texttt{healthy}.}
+  \label{fig:b2}
+\end{figure}
+
+\subsection{B3: una réplica frente a tres}
+
+Las 50\,000 solicitudes registradas respondieron 200. Con tres réplicas, el gateway repartió cada corrida en partes de 1666 o 1667 solicitudes por réplica. La Tabla~\ref{tab:b3} y la Figura~\ref{fig:b3} resumen las corridas.
+
+\begin{table}[H]
+\centering
+\small
+\caption{B3: media $\pm$ DE de cinco repeticiones con 5000 solicitudes y 20 clientes. La diferencia es relativa a una réplica.}
+\label{tab:b3}
+\input{../analysis/tablas/b3_resumen.tex}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{b3_replicas}
+  \caption{B3: barras con la media y puntos con cada repetición.}
+  \label{fig:b3}
+\end{figure}
+
+\section{Discusión y amenazas a la validez}
+\label{sec:discusion}
+
+\subsection{Discusión}
+
+\textbf{B1.} H1 se cumple en el tamaño: la imagen multi-etapa ocupa un 59,1\,\% menos, porque la imagen final no contiene el JDK, Maven ni las dependencias descargadas~\cite{docker2026multistage}. Estudios recientes muestran que las malas prácticas en el Dockerfile aumentan el tamaño de las imágenes~\cite{durieux2024smells} y analizan los cambios que reducen su tamaño y su tiempo de construcción~\cite{rosa2025change}. La reconstrucción tras cambiar una línea fue un 20,2\,\% más rápida, y la construcción sin caché, un 13,3\,\% más rápida. En los dos casos el paso costoso es la compilación con Maven, que ambas variantes repiten. Una parte de la diferencia probablemente se debe a que la imagen de una etapa exporta más contenido al final de cada construcción, pero esto no se midió por separado. El arranque fue similar, como se esperaba: 5,7 y 6,4~s hasta \texttt{healthy}, con desviaciones de 0,7 y 1,2~s, por lo que la diferencia no es concluyente con cinco repeticiones.
+
+\textbf{B2.} H2 se cumple. Con la base detenida, el límite de 3~s del pool convirtió la falla en un error del contrato con latencia acotada, en lugar de solicitudes colgadas. El \emph{healthcheck} detectó la falla en unos 35~s, que corresponden a tres comprobaciones fallidas cada 10~s más sus esperas. Docker no reinicia un contenedor \texttt{unhealthy} en este modo de ejecución, y aquí reiniciarlo no habría servido: la causa estaba en la base. El servicio se recuperó solo, en cuanto la base volvió a aceptar conexiones. La política \texttt{unless-stopped} recuperó el servicio en unos 5~s cuando el proceso terminó, con un comportamiento muy estable entre repeticiones (DE de 0,08~s). Como establece la documentación~\cite{docker2026restart}, no actuó ante la detención manual.
+
+El hallazgo no previsto está en el gateway. Tras la detención manual, Nginx siguió respondiendo 502 hasta unos 20~s en tres de cinco repeticiones, aunque el servicio ya estaba sano. Cuando el contenedor deja de existir en la red, el nombre \texttt{evaluaciones} deja de resolverse. La hipótesis es que Nginx demora en volver a consultarlo tras esa falla de resolución, pero no se comprobó con sus registros. La interrupción de la primera ejecución de B3 tiene el mismo origen: durante unos segundos, Nginx envió solicitudes a direcciones de contenedores eliminados y esperó la conexión hasta su límite, de 60~s por omisión. Un límite de conexión más corto (\texttt{proxy\_connect\_timeout}) y la comprobación de salud desde el gateway reducirían ese periodo; quedan como mejora. Este tipo de efecto es el que motiva la evaluación controlada de patrones de resiliencia y la inyección de fallas en microservicios~\cite{aderaldo2025resiliency,chen2024microfi}.
+
+\textbf{B3.} H3 se rechaza. Con tres réplicas, el rendimiento bajó un 32,2\,\% y el percentil 95 subió un 66,0\,\%, sin errores en ninguna configuración. Las réplicas comparten el mismo equipo y la misma base, y no tienen límites de CPU, así que una sola JVM ya podía usar los 16 procesadores asignados. Agregar réplicas no suma capacidad de cómputo. En cambio, suma tres procesos que compiten por los mismos núcleos y tres pools de conexiones contra la misma base, y reparte el calentamiento: 2000 solicitudes por réplica frente a 6000 en una réplica. Estas causas son plausibles, pero el experimento no las aísla. El resultado coincide con la evaluación de Blinowski et al., en la que, en una sola máquina, la versión monolítica rindió más que la de microservicios~\cite{blinowski2022monolithic}. Replicar sirve para escalar cuando cada réplica dispone de recursos propios, por ejemplo en otros nodos o con límites de CPU, y para tolerar la caída de una réplica, lo que B3 no evaluó.
+
+\subsection{Amenazas a la validez}
+
+\begin{itemize}
+  \item \textbf{Un solo equipo.} El cliente, el gateway, las réplicas y la base comparten CPU y memoria dentro de la máquina virtual de Docker Desktop. Los resultados de B3 no se pueden extrapolar a un despliegue con varios nodos.
+  \item \textbf{Red externa en B1.} Las construcciones sin caché descargan las dependencias de Maven, por lo que su duración depende de la red en ese momento.
+  \item \textbf{Resolución temporal en B2.} Los sondeos cada 0,5~s y las solicitudes de hasta 3~s o 10~s limitan la precisión de los instantes observados a un intervalo de entre 0,5 y 10~s. Además, la API se sondeó a través de la redirección de puertos de Docker Desktop.
+  \item \textbf{Calentamiento y carga en B3.} El calentamiento total fue el mismo en las dos configuraciones, no por réplica. La carga es solo de lectura, sobre un expediente con un registro, y no representa escrituras concurrentes.
+  \item \textbf{Repeticiones.} Cinco repeticiones bastan para diferencias grandes, como el tamaño en B1 o el rendimiento en B3, pero no para afirmar diferencias pequeñas, como el arranque en B1.
+  \item \textbf{Validez interna de B3.} La primera ejecución se interrumpió y se repitió completa. Sus datos se conservan aparte para que esa decisión pueda auditarse.
+\end{itemize}
+
+\section{Conceptos de la unidad}
+\label{sec:conceptos}
+
+\begin{description}
+  \item[Contenedores e imágenes.] La imagen empaqueta el servicio con su entorno de ejecución y se construye por capas reutilizables. Copiar primero el \texttt{pom.xml} conserva en caché la capa de dependencias. B1 cuantifica el efecto de separar la compilación de la ejecución con una construcción multi-etapa.
+  \item[Orquestación con Compose.] Un solo archivo declara servicios, redes, volúmenes, dependencias por estado de salud y políticas de reinicio, lo que hace reproducible el despliegue desde un clon limpio.
+  \item[Aislamiento de redes y datos.] La red interna \texttt{datos} deja la base al alcance solo del servicio, que es el dueño de esos datos. El volumen conserva la información aunque se recreen los contenedores.
+  \item[Descubrimiento de servicios y balanceo de carga.] El DNS de Docker resuelve el nombre del servicio a todas sus réplicas, y Nginx las reparte en turno rotativo. B3 confirmó un reparto exacto de un tercio por réplica.
+  \item[Escalado horizontal.] Agregar réplicas solo mejora el rendimiento si añaden recursos. B3 muestra el caso contrario en un único equipo.
+  \item[Tolerancia a fallas y autorrecuperación.] El \emph{healthcheck}, los límites de espera y la política de reinicio cubren fallas distintas. B2 muestra cuál actúa en cada caso y que una falla de una dependencia no se resuelve reiniciando el servicio.
+  \item[Seguridad en servicios distribuidos.] El JWT permite que cada servicio valide al usuario sin consultar al emisor. La configuración y los secretos se inyectan por variables de entorno, fuera del código.
+  \item[Monitoreo.] Portainer muestra el estado, los registros y los recursos de los contenedores del proyecto.
+\end{description}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+\begin{itemize}
+  \item La imagen multi-etapa ocupa 466,0~MB frente a 1140,0~MB de la imagen de una etapa, un 59,1\,\% menos. Se construye un 13,3\,\% más rápido sin caché (44,1 frente a 50,9~s) y un 20,2\,\% más rápido tras cambiar una línea (7,9 frente a 9,9~s). El arranque hasta \texttt{healthy} es similar: 5,7 frente a 6,4~s.
+  \item Con la base detenida, el servicio respondió \texttt{500 ERROR\_INTERNO} en 2,9~s de media, pasó a \texttt{unhealthy} a los 35,5~s y no se reinició. Volvió a responder 200 entre 1,8 y 5,8~s después de restaurar la base.
+  \item Ante la terminación del proceso, la política \texttt{unless-stopped} reinició el contenedor en 0,6~s de media y la API se recuperó en 5,0~s. Ante una detención manual no hubo reinicios, como establece la documentación de Docker.
+  \item Nginx tardó hasta 20,2~s en volver a enrutar hacia un servicio detenido y arrancado de nuevo. Reducir ese tiempo requiere ajustar los límites de conexión del gateway.
+  \item En un solo equipo, tres réplicas rindieron un 32,2\,\% menos que una (2200 frente a 3243 solicitudes por segundo), con un percentil 95 de 16,8 frente a 10,1~ms y sin errores. Replicar solo aumenta la capacidad si cada réplica dispone de recursos propios.
+\end{itemize}
+
+\section{Tabla de aportes}
+\label{sec:aportes}
+
+La Tabla~\ref{tab:aportes} relaciona el trabajo de cada integrante con los commits de este repositorio. Cada identificador enlaza con el commit en GitHub. Los integrantes desarrollan la práctica en sus propios repositorios del PFC; su evidencia se agrega desde esos repositorios.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.2\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}>{\raggedright\arraybackslash}p{.3\textwidth}@{}}
+\caption{Aportes por integrante}\label{tab:aportes}\\
+\toprule
+\textbf{Integrante} & \textbf{Aporte} & \textbf{Evidencia}\\
+\midrule\endfirsthead
+\toprule\textbf{Integrante} & \textbf{Aporte} & \textbf{Evidencia}\\\midrule\endhead
+\bottomrule\endfoot
+SANCHEZ VERA DARWIN JOEL
+ & Estructura de la práctica y contrato de GA-TL-03 con su colección. & \cm{1a55f3a}, \cm{5f1e03a}\\
+ & Implementación de las operaciones de evaluaciones y sus pruebas de integración. & \cm{4520de1}, \cm{9b423f5}\\
+ & Dockerfile multi-etapa, variables de entorno y su ajuste del \emph{healthcheck}. & \cm{fd3e41d}, \cm{1c2fcba}\\
+ & Generador de tokens de prueba. & \cm{8cc260e}\\
+ & Despliegue con Compose, gateway y Portainer. & \cm{57f7de0}\\
+ & Pruebas automáticas de la colección de Postman. & \cm{3bee14f}\\
+ & Scripts, datos y análisis de B1, B2 y B3. & \cm{5bfcf42}, \cm{a012878}, \cm{28971ce}\\
+ & README del despliegue, los experimentos y el análisis. & \cm{5f84268}, \cm{fd98123}, \cm{ed390d3}\\
+\addlinespace
+CEDEÑO INTRIAGO JILMAR JESUS & Por completar con la evidencia de su repositorio. & \\
+\addlinespace
+MENDOZA BERMELLO ANGELLO AGUSTIN & Por completar con la evidencia de su repositorio. & \\
+\addlinespace
+ZAMBRANO TRIVIÑO LEONEL LEONIDAS & Por completar con la evidencia de su repositorio. & \\
+\end{longtable}
+\endgroup
+
+\section{Declaración de uso de inteligencia artificial}
+\label{sec:ia}
+
+Cada integrante declara la herramienta que usó, su versión y para qué la usó.
+
+\subsection*{SANCHEZ VERA DARWIN JOEL}
+Usé Claude (Anthropic), modelo Claude Opus 5.5, mediante Claude Code. La herramienta generó la mayor parte del código del microservicio, sus pruebas, el Dockerfile, el archivo de Compose, la configuración del gateway, las pruebas de la colección de Postman, los scripts de los experimentos y del análisis, el diagrama y el borrador de este informe y del README. También ejecutó en mi equipo las pruebas, el despliegue y los experimentos, y buscó y verificó las referencias. Las mediciones de B1, B2 y B3 son datos reales de esas ejecuciones; la herramienta no inventó ni modificó valores. Los cambios entraron al repositorio mediante commits que hice yo. La elección del contrato, la ubicación de la práctica en el repositorio del PFC y el alcance fueron decisiones mías.
+
+\subsection*{CEDEÑO INTRIAGO JILMAR JESUS}
+Por completar por el integrante.
+
+\subsection*{MENDOZA BERMELLO ANGELLO AGUSTIN}
+Por completar por el integrante.
+
+\subsection*{ZAMBRANO TRIVIÑO LEONEL LEONIDAS}
+Por completar por el integrante.
+
+\printbibliography[title={Referencias}]
+
+\end{document}
