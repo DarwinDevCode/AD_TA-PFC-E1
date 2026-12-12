@@ -91,7 +91,7 @@ def analizar_b1(datos, tablas, graficos):
     for eje, (metrica, nombre, unidad, _) in zip(ejes, metricas[:4]):
         grupos = {"Multi-etapa": valores[metrica, "multietapa"], "Una etapa": valores[metrica, "unaetapa"]}
         barras_con_repeticiones(eje, grupos, nombre, unidad)
-    figura.savefig(graficos / "b1_imagenes.pdf")
+    figura.savefig(graficos / "b1_imagenes.pdf", metadata={"CreationDate": None})
     plt.close(figura)
 
 
@@ -208,7 +208,7 @@ def analizar_b2(datos, tablas, graficos):
         eje.set_title(f"{TITULOS_B2[escenario]} (repetición 1)", fontsize=9)
         eje.set_ylabel("HTTP")
     ejes[-1].set_xlabel("Tiempo desde la falla (s); líneas: falla y restauración; sombreado: contenedor no healthy")
-    figura.savefig(graficos / "b2_linea_tiempo.pdf")
+    figura.savefig(graficos / "b2_linea_tiempo.pdf", metadata={"CreationDate": None})
     plt.close(figura)
 
 
@@ -243,7 +243,7 @@ def analizar_b3(datos, tablas, graficos):
         diferencia = (tres["media"] - una["media"]) / una["media"] * 100 if una["media"] else 0.0
         salida_csv.append([nombre, unidad, una["n"], f"{una['media']:.3f}", f"{una['de']:.3f}",
                            f"{tres['media']:.3f}", f"{tres['de']:.3f}", f"{diferencia:.1f}"])
-        salida_tex.append([f"{nombre} ({unidad})", f"{coma(una['media'])} $\\pm$ {coma(una['de'])}",
+        salida_tex.append([f"{nombre} ({unidad.replace('%', '\\%')})", f"{coma(una['media'])} $\\pm$ {coma(una['de'])}",
                            f"{coma(tres['media'])} $\\pm$ {coma(tres['de'])}", f"{coma(diferencia, 1)} \\%"])
     guardar_csv(tablas / "b3_resumen.csv", ["metrica", "unidad", "repeticiones", "una_media", "una_de",
                                             "tres_media", "tres_de", "diferencia_pct"], salida_csv)
@@ -253,7 +253,7 @@ def analizar_b3(datos, tablas, graficos):
     for eje, (indice, nombre, unidad) in zip(ejes, metricas[:3]):
         grupos = {f"{n} réplica{'s' if n > 1 else ''}": valores[indice, n] for n in configuraciones}
         barras_con_repeticiones(eje, grupos, nombre, unidad)
-    figura.savefig(graficos / "b3_replicas.pdf")
+    figura.savefig(graficos / "b3_replicas.pdf", metadata={"CreationDate": None})
     plt.close(figura)
 
 
