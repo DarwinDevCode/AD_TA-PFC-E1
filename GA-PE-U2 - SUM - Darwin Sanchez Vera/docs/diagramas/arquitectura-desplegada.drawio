@@ -1,0 +1,56 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="arquitectura-desplegada" name="Arquitectura desplegada">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cliente" value="Cliente HTTP&lt;br&gt;(Postman, Newman,&lt;br&gt;generador de carga)" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="200" width="40" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="anfitrion" value="&lt;b&gt;Anfitrión Docker&lt;/b&gt; [proyecto Compose ga-pe-u2]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;dashed=1;dashPattern=8 4;fontColor=#000000;fontSize=13;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="200" y="40" width="910" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" value="&lt;b&gt;gateway&lt;/b&gt;&lt;br&gt;[nginx:1.30.3-alpine]&lt;br&gt;&lt;br&gt;Punto de entrada y reparto round-robin entre réplicas" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="185" width="210" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="replica3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="570" y="190" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="replica2" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="560" y="180" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluaciones" value="&lt;b&gt;evaluaciones&lt;/b&gt; (1 a N réplicas)&lt;br&gt;[bccp/evaluaciones:1.0.0, Spring Boot 3.5, Java 21]&lt;br&gt;&lt;br&gt;API de evaluaciones con JWT HS256" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="550" y="170" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="bd" value="&lt;b&gt;bd-evaluaciones&lt;/b&gt;&lt;br&gt;[postgres:17.9-alpine3.22]&lt;br&gt;&lt;br&gt;Volumen datos-evaluaciones" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="900" y="180" width="180" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="portainer" value="&lt;b&gt;portainer&lt;/b&gt;&lt;br&gt;[portainer/portainer-ce:2.39.2]&lt;br&gt;&lt;br&gt;Monitoreo de contenedores; volumen datos-portainer" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="550" y="370" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="motor" value="&lt;b&gt;Docker Engine&lt;/b&gt;&lt;br&gt;[/var/run/docker.sock]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="900" y="385" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="HTTP 127.0.0.1:8080&lt;br&gt;JWT Bearer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cliente" target="gateway">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="HTTP 8080&lt;br&gt;red frontal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gateway" target="evaluaciones">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="JDBC 5432&lt;br&gt;red datos (interna)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="replica3" target="bd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="HTTPS 127.0.0.1:9443&lt;br&gt;red monitoreo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="cliente" target="portainer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="80" y="425" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Socket montado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="portainer" target="motor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
